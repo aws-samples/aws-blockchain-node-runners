@@ -36,7 +36,7 @@ services:
         network_mode: host
 
     consensus:
-        image: consensys/teku:26.10.3
+        image: consensys/teku:26.11.1
         container_name: consensus
         restart: always
         command:
