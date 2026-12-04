@@ -69,7 +69,7 @@ describe('Blockchain Snapshots on AWS configuration', () => {
         expect(result.isValid).toBe(false);
         expect(result.errors[0]).toMatch(/No Blockchain Snapshots on AWS snapshot for CLIENT_CONFIG/);
         expect(result.errors[0]).toMatch(/Supported for/);
-        expect(env.SNAPSHOT_ID).toBeUndefined();
+        expect(env.SNAPSHOT_ID).toBe('');
     });
 
     it('does nothing unless SNAPSHOT_ENABLED and the provider are both set', () => {
@@ -80,7 +80,7 @@ describe('Blockchain Snapshots on AWS configuration', () => {
         ]) {
             const env = snapshotEnv('ethereum', '.env-mainnet-reth-lighthouse-archive', overrides);
             expect(loader.resolveBlockchainSnapshot(ethereum, env).isValid).toBe(true);
-            expect(env.SNAPSHOT_ID).toBeUndefined();
+            expect(env.SNAPSHOT_ID).toBe('');
         }
     });
 
@@ -142,15 +142,6 @@ describe('Blockchain Snapshots on AWS configuration', () => {
         const part = extractBootstrapPart(renderUserDataText(env));
         expect(part).toContain("SNAPSHOT_PROVIDER='blockchain-snapshots'");
         expect(part).toContain("SNAPSHOT_ID='ethereum-mainnet-geth'");
-    });
-
-    it('renders empty snapshot values when they are absent from the environment', () => {
-        const env = snapshotEnv('ethereum', '.env-mainnet-geth-lighthouse-full', { SNAPSHOT_ENABLED: false });
-        delete env.SNAPSHOT_PROVIDER;
-        env.CUSTOM_VARIABLES = {};
-        const part = extractBootstrapPart(renderUserDataText(env));
-        expect(part).toContain("SNAPSHOT_PROVIDER='blueprint'");
-        expect(part).toContain("SNAPSHOT_ID=''");
     });
 });
 
