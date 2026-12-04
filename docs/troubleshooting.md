@@ -1403,6 +1403,8 @@ sudo dmesg | grep -i "out of memory"
 
 **Symptom**: `c1_blocks_behind` metric not showing in CloudWatch
 
+**Ethereum**: `c1_blocks_behind` is the distance to the chain head as seen by the consensus client (port `5052`). While that head is unknown (consensus client not up, head slot 0, head optimistic or still syncing, RPC errors), the sync checker publishes no `c1_`/`c2_` data point, so a gap is expected during startup and is not a `0`.
+
 **Diagnosis**:
 
 1. **Check sync checker logs in CloudWatch**:
