@@ -73,11 +73,16 @@ case "${BC_NETWORK:-mainnet-beta}" in
         ;;
 esac
 
+# "--no-snapshot-fetch" after a restore from Blockchain Snapshots on AWS, until
+# the first start completes; empty otherwise (see snapshot-fetch.sh, node.sh).
+SNAPSHOT_FETCH_FLAG=$(/home/bcuser/bin/snapshot-fetch.sh agave)
+
 exec /home/bcuser/bin/agave-validator \
     --ledger /data/data/ledger \
     --identity /home/bcuser/config/validator-keypair.json \
     ${KNOWN_VALIDATORS} \
     ${EXPECTED_GENESIS_HASH} \
+    ${SNAPSHOT_FETCH_FLAG} \
     ${ENTRY_POINTS} \
     --no-voting \
     --full-rpc-api \

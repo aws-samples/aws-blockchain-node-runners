@@ -16,8 +16,10 @@ import {
     CpuType,
     HAConfig,
     CFNandCDKUserDataConfig,
-    NoneValue
+    NoneValue,
+    SnapshotProvider,
 } from "../interfaces";
+import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
 import {
     ConfigurationLoader,
@@ -166,6 +168,10 @@ export class HANodesConstruct extends constructs.Construct {
         const protocolAsset = assetManager.getProtocolAssets();
         if (protocolAsset) {
             protocolAsset.bucket.grantRead(this.instanceRole, protocolAsset.s3ObjectKey);
+        }
+
+        if (environment.SNAPSHOT_ENABLED && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS) {
+            grantBlockchainSnapshotsRead(this.instanceRole, cdk.Stack.of(this).region);
         }
 
         // Add staging volume self-management permissions for HA mode.
@@ -717,7 +723,7 @@ export class HANodesConstruct extends constructs.Construct {
                 },
                 {
                     id: "AwsSolutions-IAM5",
-                    reason: "Need read access to S3 bucket with assets and ASG lifecycle hook permissions",
+                    reason: "Need read access to S3 bucket with assets, ASG lifecycle hook permissions, and (with SNAPSHOT_PROVIDER=blockchain-snapshots) s3:GetObject on the objects of the Region's read-only snapshot bucket",
                 },
                 {
                     id: "AwsSolutions-IAM4",

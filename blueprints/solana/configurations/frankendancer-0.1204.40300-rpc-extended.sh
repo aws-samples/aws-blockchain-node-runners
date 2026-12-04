@@ -82,6 +82,10 @@ case "${BC_NETWORK:-mainnet-beta}" in
         ;;
 esac
 
+# "false" after a restore from Blockchain Snapshots on AWS, until the first
+# start completes; "true" otherwise (see snapshot-fetch.sh, node.sh).
+SNAPSHOT_FETCH=$(/home/bcuser/bin/snapshot-fetch.sh frankendancer)
+
 # Generate TOML configuration file
 CONFIG_DIR="/home/bcuser/config"
 CONFIG_FILE="${CONFIG_DIR}/frankendancer.toml"
@@ -114,6 +118,7 @@ ${GOSSIP_ENTRYPOINTS}
 [consensus]
     identity_path = "/home/bcuser/config/validator-keypair.json"
     expected_genesis_hash = "${EXPECTED_GENESIS_HASH}"
+    snapshot_fetch = ${SNAPSHOT_FETCH}
 ${KNOWN_VALIDATORS}
 
 [rpc]

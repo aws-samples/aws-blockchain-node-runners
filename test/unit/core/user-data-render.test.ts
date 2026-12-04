@@ -59,6 +59,16 @@ describe('UserDataManager.renderUserData', () => {
             expect(part).toContain("cat > \"$tmp\" <<'CDK_ENVIRONMENT_EOF'");
         });
 
+        it('renders every placeholder with snapshots disabled (SNAPSHOT_PROVIDER and SNAPSHOT_ID come from the loader)', () => {
+            const env = { ...loadDummyEnvironment(), SNAPSHOT_ENABLED: false };
+            expect(env.SNAPSHOT_ID).toBe('');
+            // renderUserDataText throws on a placeholder without a value
+            const part = extractBootstrapPart(renderUserDataText(env));
+            expect(part).toContain("SNAPSHOT_PROVIDER='blueprint'");
+            expect(part).toContain("SNAPSHOT_ID=''");
+            expect(part).not.toMatch(/\$\{[A-Z_]+\}/);
+        });
+
         it('only differs in the INSTANCE_TYPE line for a resize (gate fingerprint ignores it)', () => {
             const env = loadDummyEnvironment();
             const a = extractBootstrapPart(renderUserDataText(env)).split('\n');

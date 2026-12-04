@@ -129,6 +129,88 @@ chown -R bcuser:bcuser /accounts
 # -n: replace an existing link instead of creating one inside the ledger (re-runs)
 ln -sfn /data/data/ledger /home/bcuser/ledger 2>/dev/null || true
 
+# Restore from Blockchain Snapshots on AWS. The Solana snapshot is a set of
+# archives (full, incremental, genesis) that the validator unpacks itself, so
+# they go into the ledger directory, where it looks for local snapshots. The
+# Agave configurations then start with --no-snapshot-fetch, and the
+# Frankendancer ones with snapshot_fetch = false (see configurations/).
+LEDGER=/data/data/ledger
+
+# The incremental archive is published to a fixed S3 key that is overwritten
+# about hourly, so it can change between the catalog read and its download at
+# the end of a restore. The file then holds a newer bank than its name
+# (incremental-snapshot-<base>-<slot>-<hash>) says, and the validator refuses
+# to start ("snapshot slot mismatch"). Remove such a file: the validator then
+# starts from the full archive and replays the extra slots.
+remove_mismatched_incremental() {
+    local archive named bank
+    for archive in "$LEDGER"/incremental-snapshot-*.tar.zst; do
+        [ -f "$archive" ] || continue
+        named=$(basename "$archive" | cut -d- -f4)
+        bank=$(zstd -dc "$archive" 2>/dev/null | tar -tf - 2>/dev/null \
+            | sed -n 's#^snapshots/\([0-9][0-9]*\)/\1$#\1#p' | head -1)
+        if [ "$bank" != "$named" ]; then
+            echo "WARNING: $archive holds bank ${bank:-unknown}, not slot $named; removing it and starting from the full snapshot"
+            rm -f "$archive"
+        fi
+    done
+}
+
+restore_solana_snapshot() {
+    bash /opt/assets/common/blockchain-snapshots.sh "$LEDGER" || return 1
+    # The fixes below apply to the restored files before the first start only.
+    if [ ! -f "$LEDGER.snapshot-restored" ] || [ -f /data/data/init-completed ]; then
+        return 0
+    fi
+    remove_mismatched_incremental
+    # The snapshot set includes genesis.tar.bz2. Agave fetches genesis only
+    # when that archive is absent, and unpacks genesis.bin only after its own
+    # fetch, so with the archive alone it retries "Failed to load genesis
+    # config" forever. Remove it so the validator downloads genesis and checks
+    # it against the expected genesis hash, as on any fresh node.
+    if [ ! -f "$LEDGER/genesis.bin" ]; then
+        rm -f "$LEDGER/genesis.tar.bz2"
+    fi
+    # Partial files left by retried S3 downloads (<archive>.<random suffix>)
+    rm -f "$LEDGER"/snapshot-*.tar.zst.* "$LEDGER"/incremental-snapshot-*.tar.zst.*
+}
+
+if [ "$SNAPSHOT_ENABLED" = "true" ] && [ "${SNAPSHOT_PROVIDER:-}" = "blockchain-snapshots" ]; then
+    if ! restore_solana_snapshot; then
+        echo "ERROR: snapshot restore failed; not starting the node. Reboot the instance to retry."
+        exit 1
+    fi
+fi
+
+# Helper the client configuration scripts call at EVERY service start (not
+# once at setup): after a restore from Blockchain Snapshots on AWS, the node
+# starts from the restored archives instead of fetching a newer snapshot from
+# peers, until the first start completes (init-completed exists).
+#   snapshot-fetch.sh agave          prints --no-snapshot-fetch, or nothing
+#   snapshot-fetch.sh frankendancer  prints false (snapshot_fetch in the TOML), or true
+cat > /home/bcuser/bin/snapshot-fetch.sh <<'HELPER_EOF'
+#!/bin/bash
+# Written by blueprints/solana/user-data/node.sh.
+restored=false
+if [ -f /data/data/ledger.snapshot-restored ] && [ ! -f /data/data/init-completed ]; then
+    restored=true
+fi
+case "${1:-}" in
+    agave)
+        if [ "$restored" = true ]; then echo "--no-snapshot-fetch"; fi
+        ;;
+    frankendancer)
+        if [ "$restored" = true ]; then echo "false"; else echo "true"; fi
+        ;;
+    *)
+        echo "usage: snapshot-fetch.sh agave|frankendancer" >&2
+        exit 1
+        ;;
+esac
+HELPER_EOF
+chmod 755 /home/bcuser/bin/snapshot-fetch.sh
+chown bcuser:bcuser /home/bcuser/bin/snapshot-fetch.sh
+
 # Copy configuration script to bcuser bin
 CONFIG_SCRIPT="/opt/blueprints/configurations/${CLIENT_CONFIG}"
 if [ ! -f "$CONFIG_SCRIPT" ]; then

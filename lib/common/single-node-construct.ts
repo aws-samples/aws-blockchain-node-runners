@@ -15,7 +15,9 @@ import {
     CpuType,
     CFNandCDKUserDataConfig,
     NoneValue,
+    SnapshotProvider,
 } from "../interfaces";
+import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
 import { 
     UserDataManager,
@@ -121,6 +123,9 @@ export class SingleNodeConstruct extends constructs.Construct {
 
         // Create IAM role with SSM and CloudWatch permissions
         this.instanceRole = this.createInstanceRole(environment);
+        if (environment.SNAPSHOT_ENABLED && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS) {
+            grantBlockchainSnapshotsRead(this.instanceRole, cdk.Stack.of(this).region);
+        }
 
         // Determine machine image based on CPU type
         const userDataScriptFileName = path.basename(userDataScriptPath)
@@ -535,7 +540,7 @@ export class SingleNodeConstruct extends constructs.Construct {
                 },
                 {
                     id: "AwsSolutions-IAM5",
-                    reason: "Need read access to S3 bucket with assets and CloudFormation signal permissions",
+                    reason: "Need read access to S3 bucket with assets, CloudFormation signal permissions, and (with SNAPSHOT_PROVIDER=blockchain-snapshots) s3:GetObject on the objects of the Region's read-only snapshot bucket",
                 },
                 {
                     id: "AwsSolutions-IAM4",
