@@ -20,6 +20,12 @@
         "name": "reth-2.11.0-lighthouse-8.3.3-archive.yml"
       },
       {
+        "name": "reth-2.11.0-lighthouse-8.3.3-full.yml",
+        "blockchainSnapshots": {
+          "mainnet": "ethereum-mainnet-reth"
+        }
+      },
+      {
         "name": "erigon-3.8.3-caplin-archive.yml"
       },
       {
