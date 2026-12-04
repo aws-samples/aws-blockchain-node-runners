@@ -160,7 +160,7 @@ main '${out}'
 const BLUEPRINTS = path.join(__dirname, '../../../blueprints');
 
 describeWithBash.each([
-    ['ethereum', 'CLIENT_CONFIG=geth-1.17.10-lighthouse-8.3.3-full.yml', '/data/execution/geth'],
+    ['ethereum', 'CLIENT_CONFIG=geth-1.17.11-lighthouse-8.3.3-full.yml', '/data/execution/geth'],
     ['solana', 'LEDGER=/data/data/ledger', '/data/data/ledger'],
 ])('%s node.sh restore step', (protocol, setup, out) => {
     const script = fs.readFileSync(path.join(BLUEPRINTS, protocol, 'user-data/node.sh'), 'utf-8');

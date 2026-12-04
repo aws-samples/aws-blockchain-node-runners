@@ -14,7 +14,11 @@
     "defaultConfiguration": "geth-1.17.11-lighthouse-8.3.3-full.yml",
     "availableConfigurations": [
       {
-        "name": "geth-1.17.11-lighthouse-8.3.3-full.yml"
+        "name": "geth-1.17.11-lighthouse-8.3.3-full.yml",
+        "blockchainSnapshots": {
+          "mainnet": "ethereum-mainnet-geth",
+          "hoodi": "ethereum-hoodi-geth"
+        }
       },
       {
         "name": "reth-2.11.0-lighthouse-8.3.3-archive.yml"
@@ -35,7 +39,10 @@
         "name": "besu-26.11.3-teku-26.11.1-full.yml"
       },
       {
-        "name": "nethermind-2.3.0-teku-26.11.1-full.yml"
+        "name": "nethermind-2.3.0-teku-26.11.1-full.yml",
+        "blockchainSnapshots": {
+          "mainnet": "ethereum-mainnet-nethermind"
+        }
       }
     ],
     "BC_NETWORKS": [
