@@ -82,14 +82,9 @@ case "${BC_NETWORK:-mainnet-beta}" in
         ;;
 esac
 
-# After a restore from Blockchain Snapshots on AWS (blockchain-snapshots.sh),
-# start from the restored archives instead of fetching a newer snapshot from
-# peers, until the first start completes. Frankendancer passes this to its
-# Agave side as --no-snapshot-fetch.
-SNAPSHOT_FETCH="true"
-if [ -f /data/data/ledger.snapshot-restored ] && [ ! -f /data/data/init-completed ]; then
-    SNAPSHOT_FETCH="false"
-fi
+# "false" after a restore from Blockchain Snapshots on AWS, until the first
+# start completes; "true" otherwise (see snapshot-fetch.sh, node.sh).
+SNAPSHOT_FETCH=$(/home/bcuser/bin/snapshot-fetch.sh frankendancer)
 
 # Generate TOML configuration file
 CONFIG_DIR="/home/bcuser/config"

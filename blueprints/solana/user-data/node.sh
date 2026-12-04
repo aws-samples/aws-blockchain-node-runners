@@ -182,6 +182,35 @@ if [ "$SNAPSHOT_ENABLED" = "true" ] && [ "${SNAPSHOT_PROVIDER:-}" = "blockchain-
     fi
 fi
 
+# Helper the client configuration scripts call at EVERY service start (not
+# once at setup): after a restore from Blockchain Snapshots on AWS, the node
+# starts from the restored archives instead of fetching a newer snapshot from
+# peers, until the first start completes (init-completed exists).
+#   snapshot-fetch.sh agave          prints --no-snapshot-fetch, or nothing
+#   snapshot-fetch.sh frankendancer  prints false (snapshot_fetch in the TOML), or true
+cat > /home/bcuser/bin/snapshot-fetch.sh <<'HELPER_EOF'
+#!/bin/bash
+# Written by blueprints/solana/user-data/node.sh.
+restored=false
+if [ -f /data/data/ledger.snapshot-restored ] && [ ! -f /data/data/init-completed ]; then
+    restored=true
+fi
+case "${1:-}" in
+    agave)
+        if [ "$restored" = true ]; then echo "--no-snapshot-fetch"; fi
+        ;;
+    frankendancer)
+        if [ "$restored" = true ]; then echo "false"; else echo "true"; fi
+        ;;
+    *)
+        echo "usage: snapshot-fetch.sh agave|frankendancer" >&2
+        exit 1
+        ;;
+esac
+HELPER_EOF
+chmod 755 /home/bcuser/bin/snapshot-fetch.sh
+chown bcuser:bcuser /home/bcuser/bin/snapshot-fetch.sh
+
 # Copy configuration script to bcuser bin
 CONFIG_SCRIPT="/opt/blueprints/configurations/${CLIENT_CONFIG}"
 if [ ! -f "$CONFIG_SCRIPT" ]; then

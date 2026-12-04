@@ -3,7 +3,9 @@
 
 import * as cdk from 'aws-cdk-lib';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
+import { describeWithBash, runBash } from '../assets/shell-test-helpers';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { SingleNodeConstruct } from '../../../lib/common/single-node-construct';
 import { HANodesConstruct } from '../../../lib/common/ha-nodes-construct';
@@ -267,23 +269,59 @@ describe('S3 gateway endpoint check and IAM', () => {
 describe('Blockchain Snapshots on AWS blueprint wiring', () => {
     const solanaConfigs = path.join(BLUEPRINTS, 'solana/configurations');
 
+    // The configuration scripts run at every service start, so the condition
+    // lives in one helper that node.sh writes and the configurations call.
     it.each(fs.readdirSync(solanaConfigs).filter(f => f.startsWith('frankendancer-')))(
-        '%s sets snapshot_fetch = false only after a restore, until the first start completes', (file) => {
+        '%s takes snapshot_fetch from snapshot-fetch.sh at each start', (file) => {
             const script = fs.readFileSync(path.join(solanaConfigs, file), 'utf-8');
-            expect(script).toContain(
-                'if [ -f /data/data/ledger.snapshot-restored ] && [ ! -f /data/data/init-completed ]; then\n' +
-                '    SNAPSHOT_FETCH="false"');
+            expect(script).toContain('SNAPSHOT_FETCH=$(/home/bcuser/bin/snapshot-fetch.sh frankendancer)\n');
+            expect(script).not.toContain('snapshot-restored');
             expect(script).toMatch(/\[consensus\]\n(.*\n)*    snapshot_fetch = \$\{SNAPSHOT_FETCH\}\n/);
         });
 
     it.each(fs.readdirSync(solanaConfigs).filter(f => f.startsWith('agave-')))(
-        '%s starts with --no-snapshot-fetch only after a restore, until the first start completes', (file) => {
+        '%s takes --no-snapshot-fetch from snapshot-fetch.sh at each start', (file) => {
             const script = fs.readFileSync(path.join(solanaConfigs, file), 'utf-8');
-            expect(script).toContain(
-                'if [ -f /data/data/ledger.snapshot-restored ] && [ ! -f /data/data/init-completed ]; then\n' +
-                '    SNAPSHOT_FETCH_FLAG="--no-snapshot-fetch"');
+            expect(script).toContain('SNAPSHOT_FETCH_FLAG=$(/home/bcuser/bin/snapshot-fetch.sh agave)\n');
+            expect(script).not.toContain('snapshot-restored');
             expect(script).toMatch(/exec \/home\/bcuser\/bin\/agave-validator \\\n(.*\\\n)*    \$\{SNAPSHOT_FETCH_FLAG\} \\\n/);
         });
+
+    describeWithBash('solana snapshot-fetch.sh helper', () => {
+        let tmp: string;
+        let helper: string;
+
+        beforeEach(() => {
+            tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshot-fetch-'));
+            const nodeSh = fs.readFileSync(path.join(BLUEPRINTS, 'solana/user-data/node.sh'), 'utf-8');
+            const body = nodeSh.match(/<<'HELPER_EOF'\n([\s\S]*?)\nHELPER_EOF\n/)![1];
+            helper = path.join(tmp, 'snapshot-fetch.sh');
+            fs.writeFileSync(helper, body.split('/data/data/').join(`${tmp}/`));
+        });
+        afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+        const run = (client: string) => runBash(`bash '${helper}' ${client}`);
+
+        it('rejects an unknown client', () => {
+            const res = run('other');
+            expect(res.status).toBe(1);
+            expect(res.stderr).toContain('usage');
+        });
+
+        it('fetches snapshots when nothing was restored', () => {
+            expect(run('agave').stdout).toBe('');
+            expect(run('frankendancer').stdout.trim()).toBe('true');
+        });
+
+        it('does not fetch after a restore, until init-completed exists; checked at each call', () => {
+            fs.writeFileSync(path.join(tmp, 'ledger.snapshot-restored'), '{}');
+            expect(run('agave').stdout.trim()).toBe('--no-snapshot-fetch');
+            expect(run('frankendancer').stdout.trim()).toBe('false');
+            fs.writeFileSync(path.join(tmp, 'init-completed'), '');
+            expect(run('agave').stdout).toBe('');
+            expect(run('frankendancer').stdout.trim()).toBe('true');
+        });
+    });
 
     it.each([
         ['ethereum', '"$SNAPSHOT_OUT"'],
