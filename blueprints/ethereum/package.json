@@ -36,13 +36,10 @@
         "name": "erigon-3.8.2-prysm-7.3.2-archive.yml"
       },
       {
-        "name": "besu-26.11.2-teku-26.10.3-full.yml"
+        "name": "besu-26.11.3-teku-26.11.1-full.yml"
       },
       {
-        "name": "nethermind-2.2.2-teku-26.10.3-full.yml",
-        "blockchainSnapshots": {
-          "mainnet": "ethereum-mainnet-nethermind"
-        }
+        "name": "nethermind-2.2.2-teku-26.11.1-full.yml"
       }
     ],
     "BC_NETWORKS": [
