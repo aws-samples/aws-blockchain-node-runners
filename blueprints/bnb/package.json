@@ -11,10 +11,10 @@
       "single-node",
       "ha-nodes"
     ],
-    "defaultConfiguration": "bsc-geth-v1.8.2-full.sh",
+    "defaultConfiguration": "bsc-geth-v1.8.2-hotfix-full.sh",
     "availableConfigurations": [
       {
-        "name": "bsc-geth-v1.8.2-full.sh"
+        "name": "bsc-geth-v1.8.2-hotfix-full.sh"
       },
       {
         "name": "bsc-reth-v0.1.4-hotfix-full.sh"
