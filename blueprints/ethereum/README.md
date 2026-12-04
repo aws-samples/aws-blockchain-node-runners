@@ -380,7 +380,7 @@ The consensus client always uses **checkpoint sync** (above). The execution clie
 | nethermind-&lt;version&gt;-teku-&lt;version&gt;-full.yml | `mainnet` | `ethereum-mainnet-nethermind` |
 | reth-&lt;version&gt;-lighthouse-&lt;version&gt;-full.yml | `mainnet` | `ethereum-mainnet-reth` |
 
-Set `SNAPSHOT_ENABLED="true"` and `SNAPSHOT_PROVIDER="blockchain-snapshots"` in `.env`. You need one of the snapshot Regions (`us-east-1`, `us-east-2`, `eu-west-1`, `ap-northeast-1`) and an S3 gateway VPC endpoint in the target VPC; synthesis fails without them. The snapshot is extracted into the execution client's database directory under `/data/execution` before the node starts. Other configurations and Sepolia have no snapshot. See the [Blockchain Snapshots on AWS guide](/docs/guides/blockchain-snapshots).
+Set `SNAPSHOT_ENABLED="true"` and `SNAPSHOT_PROVIDER="blockchain-snapshots"` in `.env`. You need a [snapshot Region](https://awslabs.github.io/blockchain-snapshots/) (synthesis fails without one) and an S3 gateway VPC endpoint in the target VPC (checked at boot). The snapshot is extracted into the execution client's database directory under `/data/execution` before the node starts. Other configurations and Sepolia have no snapshot. See the [Blockchain Snapshots on AWS guide](/docs/guides/blockchain-snapshots).
 
 ## Troubleshooting
 
