@@ -48,9 +48,11 @@ set -o pipefail
 SCRIPT_NAME="[blockchain-snapshots]"
 
 # Pinned tool version. The repository publishes no releases, so a commit is
-# the version. To upgrade: review the diff since this commit, update the
-# commit here and BlockchainSnapshotsRegions in lib/interfaces/constants.ts
-# (which mirrors dist/regions.json), and redeploy a test node.
+# the version. To upgrade: (1) review the upstream diff since this commit,
+# (2) update the commit here and BlockchainSnapshotsRegions in
+# lib/interfaces/constants.ts (the only place the Region list lives; it mirrors
+# dist/regions.json), (3) smoke test a restore on a test node.
+# test/unit/assets/blockchain-snapshots.test.ts checks the pin and the list.
 BLOCKCHAIN_SNAPSHOTS_REPO="https://github.com/awslabs/blockchain-snapshots.git"
 BLOCKCHAIN_SNAPSHOTS_COMMIT="7ebcf32ed8f343575cf31ca3f7e729d4d736b4e8"
 

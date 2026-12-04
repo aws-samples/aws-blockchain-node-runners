@@ -629,6 +629,8 @@ export class ConfigurationLoader implements IConfigurationLoader {
       CLIENT_VERSION: envVars.CLIENT_VERSION,
       SNAPSHOT_ENABLED: envVars.SNAPSHOT_ENABLED === "true",
       SNAPSHOT_DOWNLOAD_URL: envVars.SNAPSHOT_DOWNLOAD_URL || NoneValue,
+      // Set from the blueprint's blockchainSnapshots mapping by resolveBlockchainSnapshot
+      SNAPSHOT_ID: '',
       SNAPSHOT_STAGING_VOL_SIZE: envVars.SNAPSHOT_STAGING_VOL_SIZE ? parseInt(envVars.SNAPSHOT_STAGING_VOL_SIZE) : 0,
       // Unknown values are kept as-is so validateConfiguration can report them
       SNAPSHOT_PROVIDER: (envVars.SNAPSHOT_PROVIDER || SnapshotProvider.BLUEPRINT) as SnapshotProvider,
@@ -735,7 +737,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
           !key.startsWith('AWS_') &&
           !key.startsWith('DATA_VOL_') &&
           !key.startsWith('HA_') &&
-          !['BLOCKCHAIN_PROTOCOL', 'DEPLOYMENT_MODE', 'INSTANCE_TYPE', 'CPU_TYPE', 'DATA_VOLUMES_COUNT', 'SNAPSHOT_ENABLED', 'SNAPSHOT_DOWNLOAD_URL', 'SNAPSHOT_STAGING_VOL_SIZE', 'SNAPSHOT_PROVIDER'].includes(key)) {
+          !['BLOCKCHAIN_PROTOCOL', 'DEPLOYMENT_MODE', 'INSTANCE_TYPE', 'CPU_TYPE', 'DATA_VOLUMES_COUNT', 'SNAPSHOT_ENABLED', 'SNAPSHOT_DOWNLOAD_URL', 'SNAPSHOT_STAGING_VOL_SIZE', 'SNAPSHOT_PROVIDER', 'SNAPSHOT_ID'].includes(key)) {
           protocolVars[key] = value;
         }
       });

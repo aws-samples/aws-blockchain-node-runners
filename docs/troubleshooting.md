@@ -894,13 +894,11 @@ To validate the staging cleanup lifecycle cheaply, use the dummy debug path docu
 
 | Message | Cause | Solution |
 |---------|-------|----------|
-| `VPC vpc-... has no Amazon S3 gateway endpoint` | The target VPC has no S3 gateway endpoint | Create one (see [Prerequisites](/docs/guides/blockchain-snapshots#prerequisites)), run the `npx cdk context --reset ...` command from the error, synthesize again |
-| `... are not associated with route table(s) ... of subnet(s) ...` | The endpoint exists but doesn't serve the instances' subnets | Add the listed route tables to the endpoint (`aws ec2 modify-vpc-endpoint --vpc-endpoint-id vpce-... --add-route-table-ids rtb-...`), reset the context key, synthesize again |
-| `is not available in AWS_REGION` | No snapshots in that Region | Deploy in `us-east-1`, `us-east-2`, `eu-west-1` or `ap-northeast-1` |
+| `is not available in AWS_REGION` | No snapshots in that Region | Deploy in a Region listed in the [upstream documentation](https://awslabs.github.io/blockchain-snapshots/) |
 | `No Blockchain Snapshots on AWS snapshot for CLIENT_CONFIG` | No snapshot for this client, node type or network | Pick a supported combination from the list in the error, or remove `SNAPSHOT_PROVIDER` |
 | `SNAPSHOT_STAGING_VOL_SIZE must be 0` | Staging volumes are for blueprint downloads only | Set `SNAPSHOT_STAGING_VOL_SIZE="0"` |
 
-The endpoint lookup is cached in `cdk.context.json`. Resetting the key forces a fresh lookup; without it, synthesis keeps reporting the old result.
+The S3 gateway endpoint is not checked at synthesis. A missing endpoint shows up at boot (see below).
 
 ### Blockchain Snapshots on AWS: Restore Failed
 
@@ -917,13 +915,13 @@ aws logs tail /aws/ec2/blockchain-nodes/cloud-init-output \
 
 | Message | Cause | Solution |
 |---------|-------|----------|
-| `cannot reach s3://blockchain-snapshots-<region>` | No S3 gateway endpoint on the instance's subnet route table (for example, removed after synthesis), an endpoint policy that doesn't allow the snapshot bucket (synthesis checks route tables only), or the instance role lacks access | Fix the endpoint or its policy (see [Prerequisites](/docs/guides/blockchain-snapshots#prerequisites)), then reboot the instance |
+| `cannot reach s3://blockchain-snapshots-<region>` | No S3 gateway endpoint on the instance's subnet route table (never created, or not associated with that route table), an endpoint policy that doesn't allow the snapshot bucket, or the instance role lacks access | Fix the endpoint or its policy (see [Prerequisites](/docs/guides/blockchain-snapshots#prerequisites)), then reboot the instance |
 | `could not fetch commit ...` | The instance can't reach GitHub | Check outbound HTTPS from the subnet, then reboot |
 | `is not the pinned ...` | The fetched tool is not the pinned commit | Do not work around this: report it to the maintainers |
 | `not enough free space at ...: need ..., have ...` | The data volume has less free space than the tool needs (see [Prerequisites](/docs/guides/blockchain-snapshots#prerequisites)) | See [Restore needs more free space](#restore-needs-more-free-space) below |
 | `catalog does not match` or `catalog snapshot size is stale` | A new snapshot was published during the restore | Reboot to retry |
 
-The bootstrap retries setup on every boot until it succeeds, and the restore starts over if it was interrupted (see [Re-runs and Retries](/docs/guides/blockchain-snapshots#re-runs-and-retries)). Until then, `node.service` doesn't start: a drop-in skips it while the restore is unfinished. Reboot with `aws ec2 reboot-instances --instance-ids $INSTANCE_ID`.
+The bootstrap retries setup on every boot until it succeeds, and the restore starts over if it was interrupted (the restore leaves `<output-dir>.snapshot-in-progress` until it finishes). Until then, `node.service` doesn't start: a drop-in skips it while the restore is unfinished. Reboot with `aws ec2 reboot-instances --instance-ids $INSTANCE_ID`.
 
 #### Restore needs more free space
 
