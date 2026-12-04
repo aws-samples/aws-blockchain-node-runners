@@ -29,7 +29,7 @@
         "name": "besu-26.11.3-teku-26.11.1-full.yml"
       },
       {
-        "name": "nethermind-2.2.2-teku-26.11.1-full.yml"
+        "name": "nethermind-2.3.0-teku-26.11.1-full.yml"
       }
     ],
     "BC_NETWORKS": [
