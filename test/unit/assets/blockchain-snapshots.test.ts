@@ -257,3 +257,33 @@ function runBashIfAvailable(cmd: string): boolean {
         expect(fs.readdirSync(ledger)).toEqual([]);
     });
 });
+
+describe('pinned Blockchain Snapshots tool', () => {
+    const ROOT = path.join(__dirname, '../../..');
+
+    it('pins a full 40-character lowercase hex commit', () => {
+        const source = fs.readFileSync(SCRIPT, 'utf-8');
+        expect(source.match(/^BLOCKCHAIN_SNAPSHOTS_COMMIT="([^"]*)"$/m)![1]).toMatch(/^[0-9a-f]{40}$/);
+    });
+
+    it('lists the snapshot Regions in lib/interfaces/constants.ts only', () => {
+        // Every Region the list names must appear in no other code file.
+        const regions = fs.readFileSync(path.join(ROOT, 'lib/interfaces/constants.ts'), 'utf-8')
+            .match(/BlockchainSnapshotsRegions = \[([^\]]*)\]/)![1].match(/[a-z]{2}-[a-z]+-\d/g)!;
+        expect(regions.length).toBeGreaterThan(0);
+
+        const files: string[] = [];
+        const walk = (dir: string) => {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory() && entry.name !== 'node_modules') walk(full);
+                else if (/\.(ts|sh|yml|json)$/.test(entry.name)) files.push(full);
+            }
+        };
+        ['lib', 'assets', 'blueprints'].forEach(d => walk(path.join(ROOT, d)));
+
+        const listing = path.join(ROOT, 'lib/interfaces/constants.ts');
+        const offenders = files.filter(f => f !== listing && regions.filter(r => fs.readFileSync(f, 'utf-8').includes(r)).length >= 2);
+        expect(offenders).toEqual([]);
+    });
+});
