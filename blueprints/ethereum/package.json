@@ -11,19 +11,19 @@
       "single-node",
       "ha-nodes"
     ],
-    "defaultConfiguration": "geth-1.17.10-lighthouse-8.3.3-full.yml",
+    "defaultConfiguration": "geth-1.17.11-lighthouse-8.3.3-full.yml",
     "availableConfigurations": [
       {
-        "name": "geth-1.17.10-lighthouse-8.3.3-full.yml"
+        "name": "geth-1.17.11-lighthouse-8.3.3-full.yml"
       },
       {
         "name": "reth-2.11.0-lighthouse-8.3.3-archive.yml"
       },
       {
-        "name": "erigon-3.8.2-caplin-archive.yml"
+        "name": "erigon-3.8.3-caplin-archive.yml"
       },
       {
-        "name": "erigon-3.8.2-prysm-7.3.2-archive.yml"
+        "name": "erigon-3.8.3-prysm-7.3.2-archive.yml"
       },
       {
         "name": "besu-26.11.3-teku-26.11.1-full.yml"
