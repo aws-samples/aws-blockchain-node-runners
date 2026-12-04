@@ -17,7 +17,7 @@ import {
     NoneValue,
     SnapshotProvider,
 } from "../interfaces";
-import { assertS3GatewayEndpoint, grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
+import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
 import { 
     UserDataManager,
@@ -118,24 +118,12 @@ export class SingleNodeConstruct extends constructs.Construct {
         // Use provided VPC or lookup default VPC
         this.vpc = providedVpc || ec2.Vpc.fromLookup(this, "vpc", { isDefault: true });
 
-        // First check for Blockchain Snapshots on AWS: the snapshot buckets
-        // are reachable only through an S3 gateway endpoint, which must serve
-        // the subnet the instance launches into.
-        const useBlockchainSnapshots = environment.SNAPSHOT_ENABLED
-            && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS;
-        if (useBlockchainSnapshots) {
-            assertS3GatewayEndpoint(this, this.vpc, this.vpc.selectSubnets({
-                subnetType: ec2.SubnetType.PUBLIC,
-                availabilityZones: [chosenAvailabilityZone],
-            }).subnets);
-        }
-
         // Create security group based on protocol required ports
         this.securityGroup = this.createSecurityGroup(protocolConfig);
 
         // Create IAM role with SSM and CloudWatch permissions
         this.instanceRole = this.createInstanceRole(environment);
-        if (useBlockchainSnapshots) {
+        if (environment.SNAPSHOT_ENABLED && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS) {
             grantBlockchainSnapshotsRead(this.instanceRole, cdk.Stack.of(this).region);
         }
 

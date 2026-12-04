@@ -19,7 +19,7 @@ import {
     NoneValue,
     SnapshotProvider,
 } from "../interfaces";
-import { assertS3GatewayEndpoint, grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
+import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
 import {
     ConfigurationLoader,
@@ -150,16 +150,6 @@ export class HANodesConstruct extends constructs.Construct {
         // Use provided VPC or lookup default VPC
         this.vpc = providedVpc || ec2.Vpc.fromLookup(this, "vpc", { isDefault: true });
 
-        // First check for Blockchain Snapshots on AWS: the snapshot buckets
-        // are reachable only through an S3 gateway endpoint, which must serve
-        // every subnet the Auto Scaling Group can launch into.
-        const useBlockchainSnapshots = environment.SNAPSHOT_ENABLED
-            && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS;
-        if (useBlockchainSnapshots) {
-            assertS3GatewayEndpoint(this, this.vpc,
-                this.vpc.selectSubnets({ subnetType: ec2.SubnetType.PUBLIC }).subnets);
-        }
-
         // Create security groups
         this.albSecurityGroup = this.createAlbSecurityGroup(protocolConfig, haConfig);
         this.instanceSecurityGroup = this.createInstanceSecurityGroup(protocolConfig, haConfig);
@@ -180,7 +170,7 @@ export class HANodesConstruct extends constructs.Construct {
             protocolAsset.bucket.grantRead(this.instanceRole, protocolAsset.s3ObjectKey);
         }
 
-        if (useBlockchainSnapshots) {
+        if (environment.SNAPSHOT_ENABLED && environment.SNAPSHOT_PROVIDER === SnapshotProvider.BLOCKCHAIN_SNAPSHOTS) {
             grantBlockchainSnapshotsRead(this.instanceRole, cdk.Stack.of(this).region);
         }
 

@@ -16,7 +16,7 @@ import { extractBootstrapPart, renderUserDataText } from '../assets/render-user-
 /**
  * SNAPSHOT_PROVIDER=blockchain-snapshots (Blockchain Snapshots on AWS):
  * synth-time resolution of the snapshot ID from the blueprint mapping, the
- * configuration checks, the S3 gateway endpoint check and the IAM grant.
+ * configuration checks and the IAM grant.
  * Uses the real ethereum and solana blueprints, which carry the mappings.
  */
 const BLUEPRINTS = path.join(__dirname, '../../../blueprints');
@@ -146,11 +146,10 @@ describe('Blockchain Snapshots on AWS configuration', () => {
 });
 
 /**
- * The endpoint check runs against looked-up context, so these tests provide
- * the VPC and Availability Zone lookups (as the CI synth step does) and, when
- * a case needs it, the Cloud Control endpoint lookup.
+ * The IAM grant needs the VPC and Availability Zone lookups, which the tests
+ * provide as context (as the CI synth step does).
  */
-describe('S3 gateway endpoint check and IAM', () => {
+describe('Blockchain Snapshots on AWS IAM', () => {
     const ethereum = loader.loadProtocolConfig('ethereum');
 
     const VPC_CONTEXT = {
@@ -192,52 +191,8 @@ describe('S3 gateway endpoint check and IAM', () => {
         return { app, stack };
     }
 
-    /** The context key of the endpoint lookup, as reported missing by a first synthesis. */
-    function endpointLookupKey(mode: Mode): string {
-        const { app } = build(mode, {});
-        const missing = app.synth().manifest.missing ?? [];
-        const lookups = missing.filter(m => m.provider === 'cc-api-provider');
-        expect(lookups).toHaveLength(1);
-        expect(lookups[0].props).toMatchObject({
-            typeName: 'AWS::EC2::VPCEndpoint',
-            propertyMatch: { VpcId: 'vpc-0abc', ServiceName: 'com.amazonaws.us-east-1.s3', VpcEndpointType: 'Gateway' },
-        });
-        return lookups[0].key;
-    }
-
-    function withEndpoints(mode: Mode, endpoints: unknown[], overrides: Partial<EnvironmentConfig> = {}) {
-        return build(mode, { [endpointLookupKey(mode)]: endpoints }, overrides);
-    }
-
-    it('requests the endpoint lookup on the first synthesis without failing', () => {
-        expect(() => endpointLookupKey('single')).not.toThrow();
-    });
-
-    it('fails synthesis with remediation when the VPC has no S3 gateway endpoint', () => {
-        expect(() => withEndpoints('single', [])).toThrow(
-            /VPC vpc-0abc has no Amazon S3 gateway endpoint \(com\.amazonaws\.us-east-1\.s3\)[\s\S]*npx cdk context --reset 'cc-api-provider:/);
-    });
-
-    it('single-node: needs only the route table of the subnet in the chosen AZ', () => {
-        // The chosen AZ is the second one (us-east-1b) unless AWS_AZ is set.
-        expect(() => withEndpoints('single', [{ Identifier: 'vpce-1', RouteTableIds: ['rtb-b'] }])).not.toThrow();
-        expect(() => withEndpoints('single', [{ Identifier: 'vpce-1', RouteTableIds: ['rtb-a'] }])).toThrow(
-            /vpce-1 in VPC vpc-0abc are not associated with route table\(s\) rtb-b of subnet\(s\) subnet-b/);
-        expect(() => withEndpoints('single', [{ Identifier: 'vpce-1', RouteTableIds: ['rtb-a'] }],
-            { AWS_AZ: 'us-east-1a' })).not.toThrow();
-    });
-
-    it('ha-nodes: needs the route tables of every public subnet', () => {
-        expect(() => withEndpoints('ha', [{ Identifier: 'vpce-1', RouteTableIds: ['rtb-a', 'rtb-b'] }])).toThrow(
-            /route table\(s\) rtb-c of subnet\(s\) subnet-c/);
-        expect(() => withEndpoints('ha', [
-            { Identifier: 'vpce-1', RouteTableIds: ['rtb-a', 'rtb-b'] },
-            { Identifier: 'vpce-2', RouteTableIds: ['rtb-c'] },
-        ])).not.toThrow();
-    });
-
     it.each(['single', 'ha'] as Mode[])('%s: grants read on the Region snapshot bucket only', (mode) => {
-        const { stack } = withEndpoints(mode, [{ Identifier: 'vpce-1', RouteTableIds: ['rtb-a', 'rtb-b', 'rtb-c'] }]);
+        const { stack } = build(mode, {});
         const template = Template.fromStack(stack);
         template.hasResourceProperties('AWS::IAM::Policy', {
             PolicyDocument: {
@@ -247,6 +202,11 @@ describe('S3 gateway endpoint check and IAM', () => {
                 ]),
             },
         });
+    });
+
+    it('with the provider: no endpoint lookup at synth (the instance checks the bucket at boot)', () => {
+        const { app } = build('single', {});
+        expect((app.synth().manifest.missing ?? []).filter(m => m.provider === 'cc-api-provider')).toEqual([]);
     });
 
     it('without the provider: no endpoint lookup and no snapshot bucket access', () => {
