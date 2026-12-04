@@ -116,10 +116,13 @@ if [ "$TRAFFIC_SHAPING_ENABLED" != "true" ]; then
     exit 0
 fi
 
-# Check if traffic shaping service exists
-if ! systemctl list-unit-files 2>/dev/null | grep -q "net-rules.service"; then
-    log "net-rules.service not found, traffic shaping not available"
-    exit 1
+# Check if traffic shaping service exists. Do not pipe systemctl into grep -q:
+# with pipefail, grep exits at the first match, systemctl gets SIGPIPE, and the
+# pipeline fails even though the unit exists. Metrics are already reported, so a
+# missing unit is not an error for the sync checker.
+if ! systemctl cat net-rules.service >/dev/null 2>&1; then
+    log "net-rules.service not found, traffic shaping not available, skipping traffic shaping control"
+    exit 0
 fi
 
 # Determine if traffic shaping should be enabled or disabled
