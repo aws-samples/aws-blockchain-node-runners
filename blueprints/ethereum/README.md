@@ -325,6 +325,7 @@ The Nethermind + Teku configuration runs Nethermind 2.x. Figures below are from 
 - **Prometheus metrics**: exposed on `http://<internal-ip>:6060/metrics`. The port is not opened in the security group.
 - **Snap serving**: fresh nodes also serve snap sync data to peers, which adds outbound P2P bandwidth. To turn it off, add `--Sync.SnapServingEnabled=false` to the execution command.
 - **`eth_getLogs` range**: by default a single `eth_getLogs` or `eth_getFilterLogs` request can span at most 10,000 blocks (the 2.1 default). If your workload needs wider ranges, add `--Receipt.MaxBlockDepth=<blocks>` to the execution command.
+- **Receipts migration (2.3.0)**: the first start on 2.3.0 migrates stored receipts to a new format in the background (mainnet: about 1 h 52 min and +18.3 GB, with the node following the chain). There is no downgrade below 2.3.0: starting 2.2.2 afterwards makes receipt RPC methods fail with `-32603`. To keep the old format, add `--Receipt.StoreTxHashes=false` to the execution command before the first 2.3.0 start. A mainnet snapshot restored from an older Nethermind version is on the old format and gets the same one-time migration.
 
 See the [Nethermind documentation](https://docs.nethermind.io/) for every available option.
 

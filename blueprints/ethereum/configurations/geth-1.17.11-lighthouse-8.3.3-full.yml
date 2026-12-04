@@ -5,7 +5,7 @@
 version: "3"
 services:
     execution:
-        image: ethereum/client-go:v1.17.10
+        image: ethereum/client-go:v1.17.11
         container_name: execution
         restart: always
         command:

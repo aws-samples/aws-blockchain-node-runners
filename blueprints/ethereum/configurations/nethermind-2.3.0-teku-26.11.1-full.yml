@@ -5,7 +5,7 @@
 version: "3"
 services:
     execution:
-        image: nethermind/nethermind:2.2.2
+        image: nethermind/nethermind:2.3.0
         container_name: execution
         restart: always
         command:
