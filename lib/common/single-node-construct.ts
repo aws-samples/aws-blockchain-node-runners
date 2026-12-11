@@ -16,6 +16,7 @@ import {
     CFNandCDKUserDataConfig,
     NoneValue,
     SnapshotProvider,
+    Gp3aVolumeType,
 } from "../interfaces";
 import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
@@ -422,7 +423,7 @@ export class SingleNodeConstruct extends constructs.Construct {
 
             let volume: ec2.Volume;
 
-            if (volumeConfig.TYPE === "gp3") {
+            if (volumeConfig.TYPE === "gp3" || volumeConfig.TYPE === Gp3aVolumeType) {
                 volume = new ec2.Volume(this, `data-volume-${index + 1}`, {
                     availabilityZone: availabilityZone,
                     size: cdk.Size.gibibytes(volumeConfig.SIZE),
@@ -432,6 +433,9 @@ export class SingleNodeConstruct extends constructs.Construct {
                     throughput: volumeConfig.THROUGHPUT,
                     removalPolicy: cdk.RemovalPolicy.DESTROY,
                 });
+                if (volumeConfig.TYPE === Gp3aVolumeType) {
+                    (volume.node.defaultChild as ec2.CfnVolume).volumeType = Gp3aVolumeType;
+                }
             } else {
                 // io1, io2 volumes
                 volume = new ec2.Volume(this, `data-volume-${index + 1}`, {

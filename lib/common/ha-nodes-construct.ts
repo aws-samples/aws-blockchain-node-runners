@@ -18,6 +18,7 @@ import {
     CFNandCDKUserDataConfig,
     NoneValue,
     SnapshotProvider,
+    Gp3aVolumeType,
 } from "../interfaces";
 import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
@@ -597,6 +598,9 @@ export class HANodesConstruct extends constructs.Construct {
             },
         ];
 
+        // Indexes in blockDevices of gp3a volumes, built as gp3 (see Gp3aVolumeType)
+        const gp3aMappings: number[] = [];
+
         // Add data volumes
         dataVolumes.forEach((volumeConfig, index) => {
 
@@ -607,7 +611,10 @@ export class HANodesConstruct extends constructs.Construct {
 
             const volumeType = this.getEbsVolumeType(volumeConfig.TYPE);
 
-            if (volumeConfig.TYPE === "gp3") {
+            if (volumeConfig.TYPE === "gp3" || volumeConfig.TYPE === Gp3aVolumeType) {
+                if (volumeConfig.TYPE === Gp3aVolumeType) {
+                    gp3aMappings.push(blockDevices.length);
+                }
                 blockDevices.push({
                     deviceName: volumeConfig.DEVICE_NAME,
                     volume: ec2.BlockDeviceVolume.ebs(volumeConfig.SIZE, {
@@ -632,7 +639,7 @@ export class HANodesConstruct extends constructs.Construct {
             }
         });
 
-        return new ec2.LaunchTemplate(this, "launch-template", {
+        const launchTemplate = new ec2.LaunchTemplate(this, "launch-template", {
             launchTemplateName: `${stackName}-launch-template`,
             instanceType: new ec2.InstanceType(instanceType),
             machineImage: machineImage,
@@ -642,6 +649,10 @@ export class HANodesConstruct extends constructs.Construct {
             userData: ec2.UserData.custom(processedUserData),
             detailedMonitoring: true,
         });
+        const cfnLaunchTemplate = launchTemplate.node.defaultChild as ec2.CfnLaunchTemplate;
+        gp3aMappings.forEach(i => cfnLaunchTemplate.addPropertyOverride(
+            `LaunchTemplateData.BlockDeviceMappings.${i}.Ebs.VolumeType`, Gp3aVolumeType));
+        return launchTemplate;
     }
 
     /**

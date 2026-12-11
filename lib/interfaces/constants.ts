@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export const InstanceStoreageDeviceVolumeType = "instance-store";
+
+/**
+ * General Purpose Adaptive SSD: billed for used storage, not provisioned size.
+ * aws-cdk-lib has no EbsDeviceVolumeType for it yet, so the constructs build a
+ * gp3 volume (same IOPS/throughput properties) and override the CloudFormation
+ * VolumeType. TRIM (TrimOnAttach) is enabled by default on gp3a.
+ */
+export const Gp3aVolumeType = "gp3a";
 export const NoneValue = "none";
 export const VolumeDeviceNames = ["/dev/sdf", "/dev/sdg", "/dev/sdh", "/dev/sdi", "/dev/sdj", "/dev/sdk"]
 export const GibibytesToBytesConversionCoefficient = 1073741824;
