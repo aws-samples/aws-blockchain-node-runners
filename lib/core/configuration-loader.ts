@@ -17,6 +17,7 @@ import {
   CpuType,
   InstanceStoreageDeviceVolumeType,
   Gp3aVolumeType,
+  Io2aVolumeType,
   HAConfig,
   HA_CONFIG_KEYS,
   HA_CONFIG_DEFAULTS,
@@ -712,10 +713,11 @@ export class ConfigurationLoader implements IConfigurationLoader {
     }
   }
 
-  parseVolumeType(dataVolumeType: string): ec2.EbsDeviceVolumeType.GP3 | ec2.EbsDeviceVolumeType.IO2 | ec2.EbsDeviceVolumeType.IO1 | 'gp3a' | 'instance-store' {
+  parseVolumeType(dataVolumeType: string): ec2.EbsDeviceVolumeType.GP3 | ec2.EbsDeviceVolumeType.IO2 | ec2.EbsDeviceVolumeType.IO1 | 'gp3a' | 'io2a' | 'instance-store' {
     switch (dataVolumeType) {
       case "gp3": return ec2.EbsDeviceVolumeType.GP3;
       case "gp3a": return Gp3aVolumeType;
+      case "io2a": return Io2aVolumeType;
       case "io2": return ec2.EbsDeviceVolumeType.IO2;
       case "io1": return ec2.EbsDeviceVolumeType.IO1;
       case "instance-store": return InstanceStoreageDeviceVolumeType;

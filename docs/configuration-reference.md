@@ -171,7 +171,7 @@ For each volume (1 through `DATA_VOLUMES_COUNT`), configure the following variab
 
 | Variable Pattern | Required | Description | Example | Valid Values |
 |-----------------|----------|-------------|---------|--------------|
-| `DATA_VOL_{N}_TYPE` | Yes | EBS volume type | `gp3` | `gp3`, `gp3a`, `io1`, `io2`, `instance-store` |
+| `DATA_VOL_{N}_TYPE` | Yes | EBS volume type | `gp3` | `gp3`, `gp3a`, `io1`, `io2`, `io2a`, `instance-store` |
 | `DATA_VOL_{N}_SIZE` | Yes | Volume size in GiB | `2000` | `1` to `65536` (varies by type) |
 | `DATA_VOL_{N}_IOPS` | Conditional | Provisioned IOPS | `16000` | Type-specific limits |
 | `DATA_VOL_{N}_THROUGHPUT` | Conditional | Throughput in MB/s | `1000` | `125` to `2000` (gp3 and gp3a only) |
@@ -187,6 +187,7 @@ For each volume (1 through `DATA_VOLUMES_COUNT`), configure the following variab
 | `gp3a` | 64 TiB | 3,000 - 80,000 (EBS allows 1,000; the blueprint validates as gp3) | 125 - 2,000 MB/s | General Purpose Adaptive: billed for stored data, not provisioned size; IOPS and throughput are all billed (no free baseline). Worth it for large volumes with headroom (AWS guidance: above 1.5 TiB, or more than 250 GiB unused). TRIM is on by default; deleted data stops being billed after the weekly `fstrim.timer` run |
 | `io1` | 16 TiB | 100 - 64,000 | Up to 1,000 MB/s | High performance, consistent IOPS |
 | `io2` | 64 TiB | 100 - 256,000 | Up to 4,000 MB/s | Highest performance, 99.999% durability |
+| `io2a` | 64 TiB | 100 - 256,000 | Scales with IOPS | Provisioned IOPS Adaptive: io2 performance and latency, billed for stored data rather than provisioned size. TRIM behaves as for `gp3a` |
 | `instance-store` | Varies | N/A | Varies | Temporary, high IOPS, ephemeral |
 
 **Instance Store Volume Selection**:

@@ -16,7 +16,7 @@ import {
     CFNandCDKUserDataConfig,
     NoneValue,
     SnapshotProvider,
-    Gp3aVolumeType,
+    AdaptiveVolumeBaseTypes,
 } from "../interfaces";
 import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
@@ -419,11 +419,13 @@ export class SingleNodeConstruct extends constructs.Construct {
                 return;
             }
 
-            const volumeType = this.getEbsVolumeType(volumeConfig.TYPE);
+            // Adaptive types are built as their base type (see AdaptiveVolumeBaseTypes)
+            const baseType = AdaptiveVolumeBaseTypes[volumeConfig.TYPE] ?? volumeConfig.TYPE;
+            const volumeType = this.getEbsVolumeType(baseType);
 
             let volume: ec2.Volume;
 
-            if (volumeConfig.TYPE === "gp3" || volumeConfig.TYPE === Gp3aVolumeType) {
+            if (baseType === "gp3") {
                 volume = new ec2.Volume(this, `data-volume-${index + 1}`, {
                     availabilityZone: availabilityZone,
                     size: cdk.Size.gibibytes(volumeConfig.SIZE),
@@ -433,9 +435,6 @@ export class SingleNodeConstruct extends constructs.Construct {
                     throughput: volumeConfig.THROUGHPUT,
                     removalPolicy: cdk.RemovalPolicy.DESTROY,
                 });
-                if (volumeConfig.TYPE === Gp3aVolumeType) {
-                    (volume.node.defaultChild as ec2.CfnVolume).volumeType = Gp3aVolumeType;
-                }
             } else {
                 // io1, io2 volumes
                 volume = new ec2.Volume(this, `data-volume-${index + 1}`, {
@@ -446,6 +445,9 @@ export class SingleNodeConstruct extends constructs.Construct {
                     iops: volumeConfig.IOPS,
                     removalPolicy: cdk.RemovalPolicy.DESTROY,
                 });
+            }
+            if (baseType !== volumeConfig.TYPE) {
+                (volume.node.defaultChild as ec2.CfnVolume).volumeType = volumeConfig.TYPE;
             }
 
             // Attach volume to instance

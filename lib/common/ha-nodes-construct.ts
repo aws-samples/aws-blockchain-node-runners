@@ -18,7 +18,7 @@ import {
     CFNandCDKUserDataConfig,
     NoneValue,
     SnapshotProvider,
-    Gp3aVolumeType,
+    AdaptiveVolumeBaseTypes,
 } from "../interfaces";
 import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
@@ -598,8 +598,9 @@ export class HANodesConstruct extends constructs.Construct {
             },
         ];
 
-        // Indexes in blockDevices of gp3a volumes, built as gp3 (see Gp3aVolumeType)
-        const gp3aMappings: number[] = [];
+        // Adaptive volumes, built as their base type (see AdaptiveVolumeBaseTypes):
+        // index in blockDevices and the real VolumeType
+        const adaptiveMappings: { index: number; type: string }[] = [];
 
         // Add data volumes
         dataVolumes.forEach((volumeConfig, index) => {
@@ -609,12 +610,13 @@ export class HANodesConstruct extends constructs.Construct {
                 return;
             }
 
-            const volumeType = this.getEbsVolumeType(volumeConfig.TYPE);
+            const baseType = AdaptiveVolumeBaseTypes[volumeConfig.TYPE] ?? volumeConfig.TYPE;
+            const volumeType = this.getEbsVolumeType(baseType);
+            if (baseType !== volumeConfig.TYPE) {
+                adaptiveMappings.push({ index: blockDevices.length, type: volumeConfig.TYPE });
+            }
 
-            if (volumeConfig.TYPE === "gp3" || volumeConfig.TYPE === Gp3aVolumeType) {
-                if (volumeConfig.TYPE === Gp3aVolumeType) {
-                    gp3aMappings.push(blockDevices.length);
-                }
+            if (baseType === "gp3") {
                 blockDevices.push({
                     deviceName: volumeConfig.DEVICE_NAME,
                     volume: ec2.BlockDeviceVolume.ebs(volumeConfig.SIZE, {
@@ -650,8 +652,8 @@ export class HANodesConstruct extends constructs.Construct {
             detailedMonitoring: true,
         });
         const cfnLaunchTemplate = launchTemplate.node.defaultChild as ec2.CfnLaunchTemplate;
-        gp3aMappings.forEach(i => cfnLaunchTemplate.addPropertyOverride(
-            `LaunchTemplateData.BlockDeviceMappings.${i}.Ebs.VolumeType`, Gp3aVolumeType));
+        adaptiveMappings.forEach(m => cfnLaunchTemplate.addPropertyOverride(
+            `LaunchTemplateData.BlockDeviceMappings.${m.index}.Ebs.VolumeType`, m.type));
         return launchTemplate;
     }
 

@@ -10,9 +10,10 @@ import { ConfigurationLoader } from '../../../lib/core/configuration-loader';
 import { DeploymentConfig, EnvironmentConfig } from '../../../lib/interfaces';
 
 /**
- * DATA_VOL_{N}_TYPE="gp3a" (EBS General Purpose Adaptive SSD). aws-cdk-lib has
- * no gp3a volume type, so the constructs build gp3 and override VolumeType:
- * the template must say gp3a and keep the provisioned IOPS and throughput.
+ * DATA_VOL_{N}_TYPE="gp3a" or "io2a" (EBS Adaptive Volumes). aws-cdk-lib has
+ * no volume type for them, so the constructs build gp3 or io2 and override
+ * VolumeType: the template must say gp3a/io2a and keep the provisioned IOPS
+ * (and throughput for gp3a).
  * Uses the dummy blueprint samples.
  */
 const BLUEPRINTS = path.join(__dirname, '../../../blueprints');
@@ -20,7 +21,7 @@ const USER_DATA_SCRIPT = path.join(__dirname, '../../../assets/common/user-data-
 const ACCOUNT = '123456789012';
 const REGION = 'us-east-1';
 
-describe('gp3a data volumes', () => {
+describe('Adaptive (gp3a, io2a) data volumes', () => {
     const loader = new ConfigurationLoader(BLUEPRINTS);
     const dummy = loader.loadProtocolConfig('dummy');
 
@@ -76,6 +77,32 @@ describe('gp3a data volumes', () => {
         env.DATA_VOLUMES.forEach((v, i) => {
             expect(data[i].Ebs).toMatchObject({ VolumeType: 'gp3a', Iops: v.IOPS, Throughput: v.THROUGHPUT });
         });
+    });
+
+    it('parses io2a from the .env', () => {
+        expect(loader.parseVolumeType('io2a')).toBe('io2a');
+    });
+
+    it('single-node: creates an io2a volume with the provisioned IOPS and no throughput', () => {
+        const env = loader.loadEnvironmentConfig(path.join(BLUEPRINTS, 'dummy/samples/.env-mainnet-single-node'));
+        const data = Object.values(template('.env-mainnet-single-node', 'single', 'io2a')
+            .findResources('AWS::EC2::Volume')).map(v => v.Properties);
+        expect(data).toHaveLength(env.DATA_VOLUMES.length);
+        for (const props of data) {
+            expect(props).toMatchObject({ VolumeType: 'io2a', Iops: env.DATA_VOLUMES[0].IOPS, Encrypted: true });
+            expect(props.Throughput).toBeUndefined();
+        }
+    });
+
+    it('ha-nodes: launch template data volumes are io2a', () => {
+        const lts = Object.values(template('.env-testnet-ha-nodes', 'ha', 'io2a')
+            .findResources('AWS::EC2::LaunchTemplate'));
+        const mappings = lts[0].Properties.LaunchTemplateData.BlockDeviceMappings;
+        expect(mappings[0].Ebs.VolumeType).toBe('gp3');
+        for (const m of mappings.slice(1)) {
+            expect(m.Ebs.VolumeType).toBe('io2a');
+            expect(m.Ebs.Throughput).toBeUndefined();
+        }
     });
 
     it('gp3 stays gp3', () => {
