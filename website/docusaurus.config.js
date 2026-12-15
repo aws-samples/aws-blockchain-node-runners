@@ -1,4 +1,5 @@
 // @ts-check
+const path = require('path');
 // Note: type annotations allow type checking and IDEs autocompletion
 
 // Code blocks follow the AWS brand: palette colors only and no colored text.
@@ -14,6 +15,29 @@ const awsCodeTheme = {
     },
   ],
 };
+
+// Mermaid's tooltip handlers call selection.transition(), which exists only after d3-transition has
+// been loaded. d3 declares "sideEffects": false, so webpack takes Mermaid's `select` straight from
+// d3-selection and never loads d3-transition, and every mouse-out from a diagram node throws
+// "tooltipElem.transition is not a function" (mermaid-js/mermaid#8845). Marking d3's entry module as
+// having side effects keeps its d3-transition import, inside Mermaid's lazily loaded chunk. Remove this
+// once Mermaid imports d3-transition itself (mermaid-js/mermaid#8846).
+function keepD3Transition() {
+  return {
+    name: 'keep-d3-transition',
+    configureWebpack(config, isServer) {
+      if (isServer) {
+        return {};
+      }
+      const mermaidDir = path.dirname(require.resolve('mermaid/package.json'));
+      return {
+        module: {
+          rules: [{test: require.resolve('d3', {paths: [mermaidDir]}), sideEffects: true}],
+        },
+      };
+    },
+  };
+}
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -38,7 +62,11 @@ const config = {
 
   markdown: {
     format: 'detect',
+    // Render ```mermaid code blocks as diagrams. The blueprint pages import the
+    // blueprint READMEs, whose architecture diagrams are Mermaid flowcharts.
+    mermaid: true,
   },
+  themes: ['@docusaurus/theme-mermaid'],
 
   // Even if you don't use internalization, you can use this field to set useful
   // metadata like html lang. For example, if your site is Chinese, you may want
@@ -66,6 +94,7 @@ const config = {
   ],
 
   plugins: [
+    keepD3Transition,
     [
       '@docusaurus/plugin-google-gtag',
       {

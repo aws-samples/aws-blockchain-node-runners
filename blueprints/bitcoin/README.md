@@ -6,47 +6,38 @@ This protocol implementation provides support for running Bitcoin Core nodes on 
 
 ### Single Node Deployment
 
-```
-+-------------------------------------------------------------+
-|                         VPC (Default)                        |
-|  +----------------------------------------------------------+
-|  |                    Public Subnet                          |
-|  |  +------------------------------------------------------+ |
-|  |  |           EC2 Instance (Bitcoin Node)                 | |
-|  |  |  +--------------------------------------------------+ | |
-|  |  |  |            Bitcoin Core (bitcoind)                | | |
-|  |  |  |   RPC: Port 8332 | P2P: Port 8333               | | |
-|  |  |  +--------------------------------------------------+ | |
-|  |  |  +--------------------------------------------------+ | |
-|  |  |  |    EBS Volume (/data) - 1.5 TB gp3               | | |
-|  |  |  +--------------------------------------------------+ | |
-|  |  +------------------------------------------------------+ |
-|  +----------------------------------------------------------+
-|                                                               |
-|  +----------------------------------------------------------+
-|  |  AWS Secrets Manager                                      |
-|  |  +- bitcoin_rpc_credentials (username:password)           |
-|  +----------------------------------------------------------+
-+-------------------------------------------------------------+
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (Bitcoin Node)"]
+                direction TB
+                btc["Bitcoin Core (bitcoind)<br/>RPC: Port 8332<br/>P2P: Port 8333"]
+                ebs[("EBS Volume (/data)<br/>1.5 TB gp3")]
+            end
+        end
+        sm["AWS Secrets Manager<br/>bitcoin_rpc_credentials<br/>(username:password)"]
+        subnet ~~~ sm
+    end
 ```
 
 ### High Availability (HA) Deployment
 
-```
-+-------------------------------------------------------------+
-|                         VPC (Default)                        |
-|  +----------------------------------------------------------+
-|  |           Application Load Balancer (Port 8332)           |
-|  +----------------------------------------------------------+
-|                              |                                |
-|  +---------------------------+----------------------------+   |
-|  |                Auto Scaling Group                       |   |
-|  |  +--------------+  +--------------+  +--------------+   |   |
-|  |  |   Node 1     |  |   Node 2     |  |   Node N     |   |   |
-|  |  |  bitcoind    |  |  bitcoind    |  |  bitcoind    |   |   |
-|  |  +--------------+  +--------------+  +--------------+   |   |
-|  +---------------------------------------------------------+   |
-+-------------------------------------------------------------+
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer<br/>(Port 8332)"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>bitcoind"]
+            n2["Node 2<br/>bitcoind"]
+            n3["Node N<br/>bitcoind"]
+        end
+        alb --> asg
+    end
 ```
 
 Note: HA nodes do not share state (wallet, mempool). The ALB uses session stickiness to route requests from the same client to the same node.

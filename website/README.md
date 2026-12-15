@@ -64,3 +64,23 @@ the `github-pages` environment). There is no manual deploy step and no push to a
 
 The Docusaurus `yarn deploy` / `npm run deploy` command (which would build and
 push to a `gh-pages` branch) is **not** used by this repository.
+
+### Diagrams
+
+The blueprint pages import the blueprint READMEs, whose architecture diagrams are Mermaid
+flowcharts in fenced `mermaid` code blocks. GitHub renders them natively, and the site
+renders them in the browser with `@docusaurus/theme-mermaid` (enabled by `markdown.mermaid`
+and `themes` in `docusaurus.config.js`).
+
+`mermaid` is a direct dependency on purpose, kept on the 11.x line: the theme accepts any
+`mermaid` from 11.6.0, and with 12.4.1 the second diagram on a page rendered empty. Check
+that both diagrams on a blueprint page (for example `/docs/blueprints/base`) still render
+before moving to Mermaid 12.
+
+Mermaid's tooltip handlers call `selection.transition()`, which exists only after `d3-transition`
+has been loaded. d3 is marked side-effect free, so webpack leaves `d3-transition` out of the
+bundle, and every mouse-out from a diagram node throws `tooltipElem.transition is not a function`
+(mermaid-js/mermaid#8845). The `keepD3Transition` plugin in `docusaurus.config.js` keeps d3's
+entry module, and with it `d3-transition`, in the lazily loaded Mermaid chunk. Remove the plugin
+once Mermaid imports `d3-transition` itself (mermaid-js/mermaid#8846). After changing `mermaid`,
+`d3` or the bundler, move the mouse over and off a diagram node and check the browser console.

@@ -11,47 +11,38 @@ This protocol implementation provides support for running Base RPC nodes on AWS 
 
 A single EC2 instance running base-reth-node (execution) and base-consensus, suitable for development, testing, and production RPC access.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                    Public Subnet                         ││
-│  │  ┌─────────────────────────────────────────────────────┐││
-│  │  │           EC2 Instance (Base Node)                  │││
-│  │  │  ┌──────────────┐  ┌──────────────┐                │││
-│  │  │  │ base-reth-   │  │    base-     │                │││
-│  │  │  │   node       │◄─┤  consensus   │                │││
-│  │  │  │  (execution) │  │  (consensus) │                │││
-│  │  │  │  Port 8545   │  │  Port 7545   │                │││
-│  │  │  └──────────────┘  └──────────────┘                │││
-│  │  │  ┌─────────────────────────────────────────────┐   │││
-│  │  │  │    EBS Volume (/data) - 4 TB io2            │   │││
-│  │  │  └─────────────────────────────────────────────┘   │││
-│  │  └─────────────────────────────────────────────────────┘││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (Base Node)"]
+                direction LR
+                cons["base-consensus<br/>(consensus)<br/>Port 7545"] --> exec["base-reth-node<br/>(execution)<br/>Port 8545"]
+                exec ~~~ ebs[("EBS Volume (/data)<br/>4 TB io2")]
+            end
+        end
+    end
 ```
 
 ### High Availability (HA) Deployment
 
 Multiple EC2 instances behind an Application Load Balancer for production RPC workloads.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │           Application Load Balancer (Port 8545)          ││
-│  └─────────────────────────────────────────────────────────┘│
-│                              │                               │
-│  ┌───────────────────────────┼───────────────────────────┐  │
-│  │                Auto Scaling Group                      │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │  │
-│  │  │   Node 1    │  │   Node 2    │  │   Node N    │    │  │
-│  │  │ op-geth +   │  │ op-geth +   │  │ op-geth +   │    │  │
-│  │  │ op-node     │  │ op-node     │  │ op-node     │    │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘    │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer<br/>(Port 8545)"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>base-reth-node +<br/>base-consensus"]
+            n2["Node 2<br/>base-reth-node +<br/>base-consensus"]
+            n3["Node N<br/>base-reth-node +<br/>base-consensus"]
+        end
+        alb --> asg
+    end
 ```
 
 ## Supported Configurations
