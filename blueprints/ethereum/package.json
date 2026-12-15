@@ -21,10 +21,10 @@
         }
       },
       {
-        "name": "reth-2.11.0-lighthouse-8.3.3-archive.yml"
+        "name": "reth-2.12.1-lighthouse-8.3.3-archive.yml"
       },
       {
-        "name": "reth-2.11.0-lighthouse-8.3.3-full.yml",
+        "name": "reth-2.12.1-lighthouse-8.3.3-full.yml",
         "blockchainSnapshots": {
           "mainnet": "ethereum-mainnet-reth"
         }
