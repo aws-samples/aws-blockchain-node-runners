@@ -1,88 +1,984 @@
 /**
- * AWS brand foundation for this site, adapted from the AWS Design
- * Documentation (2025-02-18) brand palette and type system.
+ * AWS brand (2026) for this site: palette, type roles and web patterns from the
+ * AWS Brand Library 2026 (palette.css, ember-modern.css, type.json and the web
+ * kit's aws-kernel.css), applied to Docusaurus and Infima.
  *
- * This is a public aws-samples repository: no brand font files ship
- * here. System font stacks stand in for the AWS brand typeface and
- * the AWS brand monospace typeface.
+ * Rules this file follows:
+ * - Surfaces are White, Off-White or Black. Smile Orange is never a background.
+ * - Text is Black or White. Warm Gray is secondary text only: on White and
+ *   Off-White it is allowed at 24 px and up, so small secondary text stays
+ *   Black there; on Black it passes AA at any size.
+ * - No colored text (links are underlined), no gradients, no opacity or
+ *   transparency, no shadows, no rounded corners.
+ * - Headlines are Display Medium, sentence case, 0% spacing, 90 to 100% leading.
+ *   Body is Text Regular with 2% spacing. Code is Mono.
+ * - Sentence case everywhere: buttons, links, labels and tags included.
  *
- * - Blue is the accent (distinct from the Mint/Green used on the
- *   Blockchain Snapshots landing page, so sibling AWS samples don't
- *   look identical).
- * - Gray 850 / white remain the anchor colors; the accent stays out of
- *   body copy and is used sparingly for links, numerals, and rules.
+ * Fonts: Ember Modern Text (Regular, Medium), Display (Medium) and Mono (Regular) ship in
+ * src/css/fonts/, the same four files the Blockchain Snapshots on AWS site ships (its CSS says
+ * they are the ones aws.amazon.com serves). The stacks fall back to the brand's own fallbacks.
+ * Subheads and labels use Text and Mono, as that site does: Display Regular and Semi-Mono are
+ * not shipped. See website/README.md for the file list and checksums.
  */
+
+/* 1 Palette (the 28 colors of the swatch PDF, from palette.css) ------------- */
 :root {
-  /* AWS brand palette (subset): Gray, Blue */
-  --aws-gray-50: #fcfcfd;
-  --aws-gray-100: #f9f9fb;
-  --aws-gray-150: #f6f6f9;
-  --aws-gray-200: #f3f3f7;
-  --aws-gray-250: #ebebf0;
-  --aws-gray-300: #dedee3;
-  --aws-gray-350: #ccccd1;
-  --aws-gray-400: #b4b4bb;
-  --aws-gray-450: #a4a4ad;
-  --aws-gray-500: #8c8c94;
-  --aws-gray-600: #656871;
-  --aws-gray-650: #424650;
-  --aws-gray-700: #333843;
-  --aws-gray-750: #232b37;
-  --aws-gray-800: #1b232d;
-  --aws-gray-850: #161d26;
-  --aws-gray-900: #131920;
-  --aws-gray-950: #0f141a;
-  --aws-gray-1000: #06080a;
-
-  --aws-blue-50: #f0fbff;
-  --aws-blue-100: #d1f1ff;
-  --aws-blue-200: #b8e7ff;
-  --aws-blue-300: #75cfff;
-  --aws-blue-400: #42b4ff;
-  --aws-blue-500: #0099ff;
-  --aws-blue-600: #006ce0;
-  --aws-blue-700: #004a9e;
-  --aws-blue-800: #003b8f;
-  --aws-blue-900: #002a66;
-  --aws-blue-950: #00204d;
-  --aws-blue-1000: #001129;
-
-  /* System font stacks standing in for the AWS brand typefaces */
-  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
-    Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
-
-  --ifm-font-family-base: var(--font-display);
-  --ifm-font-family-monospace: var(--font-mono);
-
-  --ifm-color-primary: var(--aws-blue-600);
-  --ifm-color-primary-dark: var(--aws-blue-700);
-  --ifm-color-primary-darker: var(--aws-blue-800);
-  --ifm-color-primary-darkest: var(--aws-blue-900);
-  --ifm-color-primary-light: var(--aws-blue-500);
-  --ifm-color-primary-lighter: var(--aws-blue-400);
-  --ifm-color-primary-lightest: var(--aws-blue-300);
-
-  --ifm-heading-font-weight: 400;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  /* Neutrals: backgrounds and text */
+  --aws-white: #ffffff;
+  --aws-off-white: #f5f3ef;
+  --aws-warm-gray: #7e7a72;
+  --aws-black: #000000;
+  /* Accent colors: blocks and data visualization only */
+  --aws-smile-orange: #ff6200;
+  --aws-bright-orange-1: #ff7a28;
+  --aws-dark-orange-1: #ac6f5c;
+  --aws-dark-orange-2: #a6360d;
+  --aws-bright-yellow-1: #f3c300;
+  --aws-bright-yellow-2: #ffdd42;
+  --aws-dark-yellow-1: #b49e61;
+  --aws-dark-yellow-2: #563b04;
+  --aws-bright-pink-1: #ff4d8b;
+  --aws-bright-pink-2: #fe7aaa;
+  --aws-dark-pink-1: #b85e97;
+  --aws-dark-pink-2: #8f0a3e;
+  --aws-bright-purple-1: #b052ff;
+  --aws-bright-purple-2: #d27de3;
+  --aws-dark-purple-1: #97529b;
+  --aws-dark-purple-2: #580e98;
+  --aws-prime-blue: #0578ff;
+  --aws-bright-blue-1: #5f95f0;
+  --aws-dark-blue-1: #475aa4;
+  --aws-dark-blue-2: #013357;
+  --aws-bright-green-1: #6ee750;
+  --aws-bright-green-2: #86c348;
+  --aws-dark-green-1: #3a601f;
+  --aws-dark-green-2: #3b4400;
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
-[data-theme='dark'] {
-  --ifm-color-primary: var(--aws-blue-400);
-  --ifm-color-primary-dark: var(--aws-blue-500);
-  --ifm-color-primary-darker: var(--aws-blue-600);
-  --ifm-color-primary-darkest: var(--aws-blue-700);
-  --ifm-color-primary-light: var(--aws-blue-300);
-  --ifm-color-primary-lighter: var(--aws-blue-200);
-  --ifm-color-primary-lightest: var(--aws-blue-100);
-  --ifm-background-color: var(--aws-gray-950);
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
-}
-
-h1, h2, h3, h4 {
+/* 2 Type: Ember Modern files and the brand's font stacks ------------------- */
+@font-face {
+  font-family: 'Ember Modern Text';
+  src: url('./fonts/AmazonEmberModern_Rg.woff2') format('woff2');
   font-weight: 400;
-  letter-spacing: -0.01em;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ember Modern Text';
+  src: url('./fonts/AmazonEmberModern_Md.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ember Modern Display';
+  src: url('./fonts/AmazonEmberModernDisplay_Md.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ember Modern Mono';
+  src: url('./fonts/AmazonEmberModernMono_Rg.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --aws-font-display: 'Ember Modern Display', 'Noto Sans', 'Helvetica Neue',
+    Helvetica, Arial, sans-serif;
+  --aws-font-text: 'Ember Modern Text', 'Noto Sans', 'Helvetica Neue',
+    Helvetica, Arial, sans-serif;
+  --aws-font-mono: 'Ember Modern Mono', Consolas, 'Andale Mono WT',
+    'Andale Mono', 'Lucida Console', 'Lucida Sans Typewriter',
+    'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Liberation Mono',
+    'Nimbus Mono L', Monaco, 'Courier New', Courier, 'Noto Sans', monospace;
+  /* Labels and tags use Mono: Semi-Mono is not shipped. */
+  --aws-font-semimono: var(--aws-font-mono);
+}
+
+/* 3 Site tokens ------------------------------------------------------------ */
+:root {
+  /* Surface and ink for the current color mode; sections override them. */
+  --aws-surface: var(--aws-white);
+  --aws-ink: var(--aws-black);
+  /* Text on an ink-filled element (a button): Off-White is never text, so this
+     is White on Black ink and Black on White ink, whatever the surface is. */
+  --aws-on-ink: var(--aws-white);
+  /* Hairlines: Warm Gray passes 3:1 on White and 4.9:1 on Black. */
+  --aws-line: var(--aws-warm-gray);
+  /* Documentation prose leads at 140% for long reading. The brand book sets
+     120% for marketing copy; set this to 1.2 to match it exactly. */
+  --aws-doc-leading: 1.4;
+
+  /* Landing page grid. The square module is 1/24 of the width (60 px at 1440 px) and sets the
+     margins and gutters. Content sits in a 1120 px column, as on the Blockchain Snapshots on AWS
+     site; the web kit's full-width 1440 px grid is wider than that site's. */
+  --aws-page-max: 1440px;
+  --aws-content-max: 1120px;
+  --aws-module: clamp(15px, calc(100vw / 24), 60px);
+  --aws-margin: max(20px, var(--aws-module));
+  --aws-gutter: max(16px, calc(var(--aws-module) / 3));
+  --aws-section-space: max(56px, calc(var(--aws-module) * 1.75));
+  /* One AWS block on the landing page: 1/24 of the page width, so 60 px at 1440 px. */
+  --aws-block: clamp(40px, calc(100vw / 24), 72px);
+
+  /* Landing page type scale, matched to the Snapshots site: hero headline 80 px there; ours is a
+     longer sentence, so 60 px. Section headlines 44 px, subheads and card headlines 22 px. */
+  --aws-headline-size: clamp(40px, calc(100vw * 100 / 1440), 100px);
+  --aws-hero-size: clamp(34px, calc(100vw * 60 / 1440), 60px);
+  --aws-section-headline-size: clamp(30px, calc(100vw * 44 / 1440), 44px);
+  --aws-subhead-size: clamp(18px, calc(100vw * 22 / 1440), 22px);
+  --aws-body-size: 16px;
+  --aws-tag-size: 13px;
+  --aws-card-headline-size: var(--aws-subhead-size);
+}
+html[data-theme='dark'] {
+  --aws-surface: var(--aws-black);
+  --aws-ink: var(--aws-white);
+  --aws-on-ink: var(--aws-black);
+}
+
+/* 4 Infima, light mode ------------------------------------------------------ */
+:root {
+  --ifm-font-family-base: var(--aws-font-text);
+  --ifm-font-family-monospace: var(--aws-font-mono);
+  --ifm-font-size-base: 100%;
+  --ifm-line-height-base: var(--aws-doc-leading);
+  /* Ember Modern has Regular and Medium. Medium stands in for every "bold". */
+  --ifm-font-weight-semibold: 500;
+  --ifm-font-weight-bold: 500;
+
+  --ifm-heading-font-family: var(--aws-font-display);
+  --ifm-heading-font-weight: 500;
+  --ifm-heading-line-height: 1;
+  --ifm-h1-font-size: 3rem;
+  --ifm-h2-font-size: 2rem;
+  --ifm-h3-font-size: 1.5rem;
+  --ifm-h4-font-size: 1.25rem;
+  --ifm-h5-font-size: 1rem;
+  --ifm-h6-font-size: 0.875rem;
+  --ifm-code-font-size: 90%;
+
+  /* Surfaces and text */
+  --ifm-background-color: var(--aws-white);
+  --ifm-background-surface-color: var(--aws-white);
+  --ifm-color-content: var(--aws-black);
+  --ifm-color-content-inverse: var(--aws-white);
+  --ifm-color-content-secondary: var(--aws-black);
+  --ifm-font-color-base: var(--aws-black);
+  --ifm-font-color-base-inverse: var(--aws-white);
+  --ifm-font-color-secondary: var(--aws-black);
+
+  /* Links are text-colored and underlined: no colored text. */
+  --ifm-color-primary: var(--aws-black);
+  --ifm-color-primary-dark: var(--aws-black);
+  --ifm-color-primary-darker: var(--aws-black);
+  --ifm-color-primary-darkest: var(--aws-black);
+  --ifm-color-primary-light: var(--aws-black);
+  --ifm-color-primary-lighter: var(--aws-black);
+  --ifm-color-primary-lightest: var(--aws-black);
+  --ifm-link-color: var(--aws-black);
+  --ifm-link-hover-color: var(--aws-black);
+  --ifm-link-decoration: underline;
+  --ifm-link-hover-decoration: underline;
+
+  /* The gray ramp collapses onto the four neutrals. */
+  --ifm-color-emphasis-0: var(--aws-white);
+  --ifm-color-emphasis-100: var(--aws-off-white);
+  --ifm-color-emphasis-200: var(--aws-off-white);
+  --ifm-color-emphasis-300: var(--aws-warm-gray);
+  --ifm-color-emphasis-400: var(--aws-warm-gray);
+  --ifm-color-emphasis-500: var(--aws-warm-gray);
+  --ifm-color-emphasis-600: var(--aws-black);
+  --ifm-color-emphasis-700: var(--aws-black);
+  --ifm-color-emphasis-800: var(--aws-black);
+  --ifm-color-emphasis-900: var(--aws-black);
+  --ifm-color-emphasis-1000: var(--aws-black);
+  --ifm-color-gray-0: var(--aws-white);
+  --ifm-color-gray-100: var(--aws-off-white);
+  --ifm-color-gray-200: var(--aws-off-white);
+  --ifm-color-gray-300: var(--aws-warm-gray);
+  --ifm-color-gray-400: var(--aws-warm-gray);
+  --ifm-color-gray-500: var(--aws-warm-gray);
+  --ifm-color-gray-600: var(--aws-black);
+  --ifm-color-gray-700: var(--aws-black);
+  --ifm-color-gray-800: var(--aws-black);
+  --ifm-color-gray-900: var(--aws-black);
+  --ifm-color-gray-1000: var(--aws-black);
+  --ifm-hover-overlay: var(--aws-off-white);
+
+  /* No shadows, no rounded corners. */
+  --ifm-global-radius: 0;
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
+  --ifm-global-shadow-tl: none;
+  --ifm-breadcrumb-border-radius: 0;
+
+  /* Navbar */
+  --ifm-navbar-height: 4rem;
+  --ifm-navbar-background-color: var(--aws-white);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--aws-black);
+  --ifm-navbar-link-hover-color: var(--aws-black);
+  --ifm-navbar-link-active-color: var(--aws-black);
+
+  /* Sidebar menu: the active page is inverted; hover is an underline. */
+  --ifm-menu-color: var(--aws-black);
+  --ifm-menu-color-active: var(--aws-black);
+  --ifm-menu-color-background-hover: var(--aws-off-white);
+  --ifm-menu-color-background-active: var(--aws-off-white);
+  --ifm-menu-link-sublist-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" viewBox="0 0 24 24"><path fill="%23000000" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>');
+  --ifm-menu-link-sublist-icon-filter: none;
+
+  /* Table of contents, breadcrumbs, pagination, tabs */
+  --ifm-toc-border-color: var(--aws-warm-gray);
+  --ifm-toc-link-color: var(--aws-black);
+  --ifm-breadcrumb-color-active: var(--aws-black);
+  --ifm-breadcrumb-item-background-active: var(--aws-off-white);
+  --ifm-breadcrumb-separator-filter: none;
+  --ifm-pagination-nav-color-hover: var(--aws-black);
+  --ifm-tabs-color: var(--aws-black);
+  --ifm-tabs-color-active: var(--aws-black);
+  --ifm-tabs-color-active-border: var(--aws-black);
+
+  /* Inline code, tables, quotes, rules */
+  --ifm-code-background: var(--aws-off-white);
+  --ifm-code-border-radius: 0;
+  --ifm-pre-border-radius: 0;
+  --ifm-table-border-color: var(--aws-warm-gray);
+  --ifm-table-head-background: var(--aws-off-white);
+  --ifm-table-head-color: var(--aws-black);
+  --ifm-table-head-font-weight: 500;
+  --ifm-table-stripe-background: var(--aws-white);
+  --ifm-blockquote-border-color: var(--aws-black);
+  --ifm-blockquote-color: var(--aws-black);
+  --ifm-hr-background-color: var(--aws-warm-gray);
+  --ifm-scrollbar-track-background-color: var(--aws-off-white);
+  --ifm-scrollbar-thumb-background-color: var(--aws-warm-gray);
+  --ifm-scrollbar-thumb-hover-background-color: var(--aws-black);
+
+  /* A highlighted code line is an inverted line (see the code section). */
+  --docusaurus-highlighted-code-line-bg: var(--aws-white);
+}
+
+/* 5 Infima, dark mode (Black surfaces, White text) -------------------------- */
+html[data-theme='dark'] {
+  --ifm-background-color: var(--aws-black);
+  --ifm-background-surface-color: var(--aws-black);
+  --ifm-color-content: var(--aws-white);
+  --ifm-color-content-inverse: var(--aws-black);
+  /* Warm Gray passes AA on Black at any size, so secondary text can use it. */
+  --ifm-color-content-secondary: var(--aws-warm-gray);
+  --ifm-font-color-base: var(--aws-white);
+  --ifm-font-color-base-inverse: var(--aws-black);
+  --ifm-font-color-secondary: var(--aws-warm-gray);
+
+  --ifm-color-primary: var(--aws-white);
+  --ifm-color-primary-dark: var(--aws-white);
+  --ifm-color-primary-darker: var(--aws-white);
+  --ifm-color-primary-darkest: var(--aws-white);
+  --ifm-color-primary-light: var(--aws-white);
+  --ifm-color-primary-lighter: var(--aws-white);
+  --ifm-color-primary-lightest: var(--aws-white);
+  --ifm-link-color: var(--aws-white);
+  --ifm-link-hover-color: var(--aws-white);
+
+  --ifm-color-emphasis-0: var(--aws-black);
+  --ifm-color-emphasis-100: var(--aws-black);
+  --ifm-color-emphasis-200: var(--aws-black);
+  --ifm-color-emphasis-300: var(--aws-warm-gray);
+  --ifm-color-emphasis-400: var(--aws-warm-gray);
+  --ifm-color-emphasis-500: var(--aws-warm-gray);
+  --ifm-color-emphasis-600: var(--aws-white);
+  --ifm-color-emphasis-700: var(--aws-white);
+  --ifm-color-emphasis-800: var(--aws-white);
+  --ifm-color-emphasis-900: var(--aws-white);
+  --ifm-color-emphasis-1000: var(--aws-white);
+  --ifm-hover-overlay: var(--aws-black);
+
+  --ifm-navbar-background-color: var(--aws-black);
+  --ifm-navbar-link-color: var(--aws-white);
+  --ifm-navbar-link-hover-color: var(--aws-white);
+  --ifm-navbar-link-active-color: var(--aws-white);
+
+  --ifm-menu-color: var(--aws-white);
+  --ifm-menu-color-active: var(--aws-white);
+  --ifm-menu-color-background-hover: var(--aws-black);
+  --ifm-menu-color-background-active: var(--aws-black);
+  --ifm-menu-link-sublist-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" viewBox="0 0 24 24"><path fill="%23ffffff" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>');
+  --ifm-menu-link-sublist-icon-filter: none;
+
+  --ifm-toc-border-color: var(--aws-warm-gray);
+  --ifm-toc-link-color: var(--aws-white);
+  --ifm-breadcrumb-color-active: var(--aws-white);
+  --ifm-breadcrumb-item-background-active: var(--aws-black);
+  --ifm-breadcrumb-separator: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 256 256"><polygon fill="%23ffffff" points="79.093,0 48.907,30.187 146.72,128 48.907,225.813 79.093,256 207.093,128"/></svg>');
+  --ifm-breadcrumb-separator-filter: none;
+  --ifm-pagination-nav-color-hover: var(--aws-white);
+  --ifm-tabs-color: var(--aws-white);
+  --ifm-tabs-color-active: var(--aws-white);
+  --ifm-tabs-color-active-border: var(--aws-white);
+
+  --ifm-code-background: var(--aws-black);
+  --ifm-table-border-color: var(--aws-warm-gray);
+  --ifm-table-head-background: var(--aws-black);
+  --ifm-table-head-color: var(--aws-white);
+  --ifm-table-stripe-background: var(--aws-black);
+  --ifm-blockquote-border-color: var(--aws-white);
+  --ifm-blockquote-color: var(--aws-white);
+  --ifm-scrollbar-track-background-color: var(--aws-black);
+  --ifm-scrollbar-thumb-background-color: var(--aws-warm-gray);
+  --ifm-scrollbar-thumb-hover-background-color: var(--aws-white);
+}
+
+/* 6 Base ----------------------------------------------------------------------- */
+body {
+  font-family: var(--aws-font-text);
+  letter-spacing: 0.02em;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--aws-font-display);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* No italics and no bold headlines. Emphasis in documentation is Medium:
+   weight 600 resolves to Text Medium once Ember Modern is loaded and to the
+   system bold until then. */
+em,
+i,
+cite {
+  font-style: normal;
+}
+.markdown strong,
+.markdown b {
+  font-weight: 600;
+}
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--aws-font-mono);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+a {
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 0.12em;
+}
+::selection {
+  background-color: var(--aws-ink);
+  color: var(--aws-on-ink);
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* 7 Brand utilities (landing page and footer) ------------------------------ */
+/* Each surface sets its own background and text color from the palette, and
+   exposes --aws-surface, --aws-ink and --aws-on-ink for what sits on it. */
+.aws-surface-white {
+  background-color: var(--aws-white);
+  color: var(--aws-black);
+  --aws-surface: var(--aws-white);
+  --aws-ink: var(--aws-black);
+  --aws-on-ink: var(--aws-white);
+}
+.aws-surface-off-white {
+  background-color: var(--aws-off-white);
+  color: var(--aws-black);
+  --aws-surface: var(--aws-off-white);
+  --aws-ink: var(--aws-black);
+  --aws-on-ink: var(--aws-white);
+}
+.aws-surface-black {
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+  --aws-surface: var(--aws-black);
+  --aws-ink: var(--aws-white);
+  --aws-on-ink: var(--aws-black);
+}
+/* In dark mode every section is Black and a Warm Gray rule separates them. */
+html[data-theme='dark'] .aws-surface-white,
+html[data-theme='dark'] .aws-surface-off-white,
+html[data-theme='dark'] .aws-surface-black {
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+  --aws-surface: var(--aws-black);
+  --aws-ink: var(--aws-white);
+  --aws-on-ink: var(--aws-black);
+  border-top: 1px solid var(--aws-warm-gray);
+}
+.aws-container {
+  width: 100%;
+  max-width: calc(var(--aws-content-max) + 2 * var(--aws-margin));
+  margin-inline: auto;
+  padding-inline: var(--aws-margin);
+}
+.aws-section {
+  padding-block: var(--aws-section-space);
+}
+.aws-rule-top {
+  border-top: 1px solid currentColor;
+  padding-top: max(16px, calc(var(--aws-module) / 3));
+}
+/* Section head: headline (Display Medium) and subhead (Display Regular). */
+.aws-section-head {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+  max-width: 46em;
+}
+.aws-section-title {
+  margin: 0;
+  font-family: var(--aws-font-display);
+  font-weight: 500;
+  font-size: var(--aws-section-headline-size);
+  /* 90% leading by default; 100% where a descender meets an ascender on the
+     next line (Headline Descender Adjustments). Section heads wrap onto
+     lines that often do, so they use 100%. */
+  line-height: 1;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.aws-section-lead {
+  margin: 0;
+  font-family: var(--aws-font-text);
+  font-weight: 400;
+  font-size: var(--aws-subhead-size);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-wrap: pretty;
+}
+/* Eyebrow: small Mono text above a headline. Warm Gray only on Black, where it passes AA. */
+.aws-tag {
+  display: block;
+  margin: 0;
+  color: var(--aws-ink);
+  font-family: var(--aws-font-mono);
+  font-weight: 400;
+  font-size: var(--aws-tag-size);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+.aws-surface-black .aws-tag,
+html[data-theme='dark'] .aws-tag {
+  color: var(--aws-warm-gray);
+}
+/* Link: Text Medium. In running text it is underlined. */
+.aws-link {
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.22em;
+}
+.aws-link:hover {
+  color: inherit;
+  text-decoration-thickness: 0.12em;
+}
+/* Call to action: the label and an arrow, underlined on hover, as on the Snapshots site. The arrow
+   is a mask filled with the text color, so it follows Black or White text. */
+.aws-link--arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+.aws-link--arrow::after {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h11.5M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h11.5M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.15s ease;
+}
+.aws-link--arrow:hover,
+.aws-link--arrow:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+.aws-link--arrow:hover::after {
+  transform: translateX(0.2em);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aws-link--arrow::after {
+    transition: none;
+  }
+}
+.aws-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* A section that opens with a strip of AWS blocks: the strip replaces the top padding. */
+/* Two classes so the rule wins whatever order the minifier leaves the rules in. */
+.aws-section.aws-section--strip {
+  display: flow-root; /* the strip's margins stay inside the section */
+  padding-top: 0;
+}
+.aws-strip {
+  margin-top: calc(var(--aws-module) * 1.1);
+  margin-bottom: calc(var(--aws-module) * 1.1);
+}
+
+/* 8 Navbar: Black in both color modes, like the Snapshots site's header ------------- */
+.navbar {
+  --ifm-navbar-background-color: var(--aws-black);
+  --ifm-navbar-link-color: var(--aws-white);
+  --ifm-navbar-link-hover-color: var(--aws-white);
+  --ifm-navbar-link-active-color: var(--aws-white);
+  --ifm-menu-color: var(--aws-white);
+  --ifm-menu-color-active: var(--aws-white);
+  --ifm-menu-color-background-hover: var(--aws-black);
+  --ifm-menu-color-background-active: var(--aws-black);
+  --ifm-menu-link-sublist-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" viewBox="0 0 24 24"><path fill="%23ffffff" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>');
+  /* Everything inside the bar, the mobile menu included, sits on Black. */
+  --aws-surface: var(--aws-black);
+  --aws-ink: var(--aws-white);
+  --aws-on-ink: var(--aws-black);
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+  border-bottom: 1px solid var(--aws-warm-gray);
+}
+/* On the landing page the bar's content shares the 1120 px column of the page. */
+html.plugin-pages .navbar {
+  padding-inline: 0;
+}
+html.plugin-pages .navbar__inner {
+  max-width: calc(var(--aws-content-max) + 2 * var(--aws-margin));
+  margin-inline: auto;
+  padding-inline: var(--aws-margin);
+}
+/* The logo file pads its artwork (18% of its width); pull it back so the artwork lines up with
+   the page's text edge. */
+html.plugin-pages .navbar__brand {
+  margin-left: -0.8rem;
+}
+/* GitHub is an outlined button with the GitHub mark. */
+.navbar__item[href*='github.com'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--aws-warm-gray);
+}
+.navbar__item[href*='github.com']:hover {
+  border-color: var(--aws-white);
+}
+.navbar__item[href*='github.com']::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.navbar__item[href*='github.com'] svg {
+  display: none;
+}
+.navbar__brand {
+  margin-right: 1.5rem;
+  text-decoration: none;
+}
+.navbar__brand:hover {
+  text-decoration: none;
+}
+.navbar__logo {
+  height: 2.75rem;
+  margin-right: 0.25rem;
+}
+.navbar__logo img {
+  height: 100%;
+  width: auto;
+}
+.navbar__title {
+  font-family: var(--aws-font-display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.navbar__link {
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+/* Hover only: every docs link in the navbar shares one sidebar, so Docusaurus
+   marks all of them active at once and an active style would be misleading. */
+.navbar__link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.45em;
+}
+/* The color mode toggle and the mobile menu button are square. */
+.navbar__toggle,
+html [class*='toggleButton'] {
+  border-radius: 0;
+}
+html [class*='toggleButton']:hover {
+  background-color: var(--aws-ink);
+  color: var(--aws-on-ink);
+}
+/* The mobile menu: no dimming layer, a solid panel with an edge. */
+.navbar-sidebar__backdrop {
+  background: none;
+}
+.navbar-sidebar {
+  border-right: 1px solid var(--aws-ink);
+}
+.navbar-sidebar__brand {
+  box-shadow: none;
+  border-bottom: 1px solid var(--aws-ink);
+}
+
+/* 9 Docs sidebar, table of contents, breadcrumbs, pagination ---------------- */
+.theme-doc-sidebar-container {
+  background-color: var(--aws-off-white);
+  border-right: 0;
+}
+html[data-theme='dark'] .theme-doc-sidebar-container {
+  background-color: var(--aws-black);
+  border-right: 1px solid var(--aws-warm-gray);
+}
+.menu__link,
+.menu__caret,
+.menu__list-item-collapsible {
+  border-radius: 0;
+}
+.menu__link {
+  font-family: var(--aws-font-text);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.menu__link:hover,
+.menu__list-item-collapsible:hover,
+.menu__caret:hover {
+  background: none;
+}
+.menu__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.menu__link--active:not(.menu__link--sublist),
+.menu__link--active:not(.menu__link--sublist):hover {
+  background-color: var(--aws-ink);
+  color: var(--aws-on-ink);
+  font-weight: 500;
+}
+.menu__link--sublist-caret:after,
+.menu__caret:before {
+  filter: none;
+}
+html[data-theme='dark'] .menu__link--active:not(.menu__link--sublist) {
+  background-color: var(--aws-white);
+  color: var(--aws-black);
+}
+.table-of-contents__link {
+  text-decoration: none;
+}
+.table-of-contents__link:hover,
+.table-of-contents__link--active,
+.table-of-contents__link--active code {
+  color: var(--aws-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.3em;
+}
+.breadcrumbs__item:not(:last-child):after {
+  opacity: 1;
+  filter: none;
+}
+.breadcrumbs__link {
+  border-radius: 0;
+  font-weight: 400;
+}
+.breadcrumbs__link:hover {
+  background: none;
+  text-decoration: underline;
+}
+.breadcrumbs__item--active .breadcrumbs__link {
+  background: none;
+  font-weight: 500;
+}
+.pagination-nav__link {
+  border: 1px solid var(--aws-warm-gray);
+  border-radius: 0;
+  text-decoration: none;
+}
+.pagination-nav__link:hover {
+  border-color: var(--aws-ink);
+}
+.pagination-nav__link:hover .pagination-nav__label {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.pagination-nav__label {
+  font-family: var(--aws-font-display);
+  font-weight: 500;
+}
+.pagination-nav__sublabel {
+  color: var(--ifm-color-content-secondary);
+}
+html[data-theme='dark'] .pagination-nav__sublabel {
+  color: var(--aws-warm-gray);
+}
+
+/* 10 Documentation content ---------------------------------------------------- */
+.markdown h1:first-child {
+  --ifm-h1-font-size: 3rem;
+  letter-spacing: 0;
+}
+.markdown > h2,
+.markdown > h3 {
+  --ifm-h2-vertical-rhythm-top: 2.5;
+}
+/* Inline code: an Off-White chip on light pages, an outline on Black. */
+:not(pre) > code {
+  border: 0;
+  font-size: var(--ifm-code-font-size);
+}
+.alert code,
+.markdown th code {
+  background-color: var(--aws-white);
+}
+html[data-theme='dark'] :not(pre) > code {
+  border: 1px solid var(--aws-warm-gray);
+}
+html[data-theme='dark'] .alert code,
+html[data-theme='dark'] .markdown th code {
+  background-color: var(--aws-black);
+}
+kbd {
+  background-color: var(--aws-white);
+  border: 1px solid var(--aws-warm-gray);
+  box-shadow: none;
+  color: var(--aws-black);
+}
+html[data-theme='dark'] kbd {
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+}
+/* Tables: horizontal hairlines, a heavier rule under the header, no stripes. */
+.markdown table {
+  border-collapse: collapse;
+}
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--aws-warm-gray);
+}
+.markdown table th {
+  border-bottom: 2px solid var(--aws-ink);
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  text-align: left;
+}
+.markdown table tr {
+  background: none;
+}
+blockquote {
+  border-left-width: 4px;
+  box-shadow: none;
+}
+/* Admonitions: one neutral treatment for every type. Color never marks a
+   category (brand rule), so the heading and the icon carry the type. */
+.alert,
+.alert--info,
+.alert--success,
+.alert--warning,
+.alert--danger,
+.alert--secondary,
+.alert--primary {
+  --ifm-alert-background-color: var(--aws-off-white);
+  --ifm-alert-background-color-highlight: var(--aws-off-white);
+  --ifm-alert-foreground-color: var(--aws-black);
+  --ifm-alert-border-color: var(--aws-black);
+  --ifm-alert-border-radius: 0;
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 6px;
+  --ifm-alert-shadow: none;
+}
+html[data-theme='dark'] .alert,
+html[data-theme='dark'] .alert--info,
+html[data-theme='dark'] .alert--success,
+html[data-theme='dark'] .alert--warning,
+html[data-theme='dark'] .alert--danger,
+html[data-theme='dark'] .alert--secondary,
+html[data-theme='dark'] .alert--primary {
+  --ifm-alert-background-color: var(--aws-black);
+  --ifm-alert-background-color-highlight: var(--aws-black);
+  --ifm-alert-foreground-color: var(--aws-white);
+  --ifm-alert-border-color: var(--aws-white);
+}
+html .alert .alert__heading,
+html [class*='admonitionHeading'] {
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Default titles ("info") get a capital first letter; see
+   src/theme/Admonition/Layout. inline-block lets ::first-letter apply. */
+.aws-default-title {
+  display: inline-block;
+}
+.aws-default-title::first-letter {
+  text-transform: uppercase;
+}
+/* Tabs: a heavy rule marks the active tab. */
+.tabs__item {
+  border-radius: 0;
+  border-bottom: 3px solid var(--ifm-background-color);
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+}
+.tabs__item:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.tabs__item--active,
+.tabs__item--active:hover {
+  border-bottom-color: var(--aws-ink);
+}
+
+/* 11 Code blocks: Black with White text in both color modes ------------------ */
+html .theme-code-block {
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-theme='dark'] .theme-code-block {
+  border: 1px solid var(--aws-warm-gray);
+}
+html .theme-code-block pre {
+  border-radius: 0;
+}
+/* The copy button is always visible (touch screens have no hover) and white. */
+html [class*='buttonGroup'] button {
+  border: 1px solid var(--aws-white);
+  border-radius: 0;
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+  opacity: 1;
+}
+html .theme-code-block:hover [class*='buttonGroup'] button {
+  opacity: 1;
+}
+html [class*='buttonGroup'] button:hover {
+  background-color: var(--aws-white);
+  color: var(--aws-black);
+}
+html [class*='copyButtonSuccessIcon'] {
+  color: inherit;
+}
+html .theme-code-block-highlighted-line {
+  color: var(--aws-black);
+}
+html .theme-code-block-highlighted-line span {
+  color: var(--aws-black) !important;
+}
+html [class*='codeLineNumber']::before {
+  color: var(--aws-warm-gray);
+  opacity: 1;
+}
+
+/* 12 Back to top, skip link ------------------------------------------------------ */
+html [class*='backToTopButton'] {
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--aws-ink);
+}
+html [class*='backToTopButton']:hover {
+  background-color: var(--aws-ink);
+}
+html [class*='backToTopButton']::after {
+  background-color: var(--aws-on-ink);
+}
+html [class*='skipToContent']:focus {
+  box-shadow: none;
+  border: 2px solid var(--aws-ink);
+}
+
+/* 13 Cookie banner (react-cookie-consent, its own styles disabled) ----------- */
+.aws-cookie-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+.aws-cookie {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1rem var(--aws-margin);
+  background-color: var(--aws-black);
+  border-bottom: 1px solid var(--aws-warm-gray);
+  color: var(--aws-white);
+  font-family: var(--aws-font-text);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.aws-cookie__text {
+  flex: 1 1 20rem;
+}
+.aws-cookie__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.aws-cookie__button {
+  height: 2.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--aws-white);
+  border-radius: 0;
+  background-color: var(--aws-white);
+  color: var(--aws-black);
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.aws-cookie__button--secondary {
+  background-color: var(--aws-black);
+  color: var(--aws-white);
+}
+.aws-cookie__button:hover,
+.aws-cookie__button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
