@@ -1,118 +1,56 @@
-.howItWorks {
-  padding: 4.5rem 0;
-  width: 100%;
-  background: var(--aws-gray-950);
-  color: #fff;
-}
-
-.sectionHead {
-  display: grid;
-  gap: 1rem;
-  max-width: 42rem;
-  margin-bottom: 3rem;
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.8125rem;
-  color: var(--aws-gray-400);
-  margin: 0;
-}
-
-.sectionTitle {
-  font-weight: 400;
-  margin: 0;
-  color: #fff;
-}
-
-.sectionLead {
-  font-size: 1.125rem;
-  line-height: 1.4;
-  color: var(--aws-gray-300);
-  margin: 0;
-}
-
 .flow {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2.5rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: max(32px, var(--aws-module)) var(--aws-gutter);
+  margin: max(40px, calc(var(--aws-module) * 1.25)) 0;
+  padding: 0;
+  list-style: none;
 }
 
 .flowStep {
-  position: relative;
   display: grid;
   align-content: start;
-  gap: 0.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgb(255 255 255 / 0.22);
+  gap: 1rem;
+  margin: 0;
 }
 
-.flowStep::before {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  background: var(--aws-blue-400);
-}
-
+/* Step numbers are accent text: Semi-Mono. */
 .flowN {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  color: var(--aws-blue-300);
+  font-family: var(--aws-font-semimono);
+  font-size: var(--aws-tag-size);
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
-.flowStep h3 {
-  font-size: 1.25rem;
-  color: #fff;
+.flowTitle {
   margin: 0;
-}
-
-.flowStep p {
-  font-size: 0.9375rem;
-  color: var(--aws-gray-300);
-  margin: 0;
-}
-
-.flowStep code {
-  background: rgb(255 255 255 / 0.1);
-  color: var(--aws-gray-150);
-  border: 0;
-}
-
-.learnMoreLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
+  font-family: var(--aws-font-display);
   font-weight: 500;
-  color: #fff !important;
+  font-size: var(--aws-card-headline-size);
+  line-height: 1;
+  letter-spacing: 0;
 }
 
-.learnMoreLink::after {
-  content: '';
-  flex: none;
-  width: 0.95em;
-  height: 0.95em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h11.5M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  transition: transform 0.15s ease;
+.flowBody {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
 }
 
-.learnMoreLink:hover::after {
-  transform: translateX(0.2em);
+.flowBody code {
+  background-color: var(--aws-off-white);
+  color: var(--aws-black);
 }
 
-@media screen and (max-width: 996px) {
+html[data-theme='dark'] .flowBody code {
+  background: none;
+  color: var(--aws-white);
+}
+
+@media screen and (max-width: 1023.98px) {
   .flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 2rem;
   }
 }
 

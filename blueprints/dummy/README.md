@@ -49,41 +49,38 @@ The Dummy protocol supports two deployment modes:
 
 A single EC2 instance running the dummy node, suitable for development and testing.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                    Public Subnet                         ││
-│  │  ┌─────────────────────────────────────────────────────┐││
-│  │  │              EC2 Instance (Dummy Node)              │││
-│  │  │  ┌─────────────┐  ┌─────────────────────────────┐  │││
-│  │  │  │ EBS Volume  │  │    CloudWatch Agent         │  │││
-│  │  │  │   /data     │  │    (Metrics & Logs)         │  │││
-│  │  │  └─────────────┘  └─────────────────────────────┘  │││
-│  │  └─────────────────────────────────────────────────────┘││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (Dummy Node)"]
+                direction TB
+                ebs[("EBS Volume<br/>/data")]
+                cw["CloudWatch Agent<br/>(Metrics & Logs)"]
+            end
+        end
+    end
 ```
 
 ### High Availability (HA) Deployment
 
 Multiple EC2 instances behind an Application Load Balancer with auto-scaling.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                Application Load Balancer                 ││
-│  └─────────────────────────────────────────────────────────┘│
-│                              │                               │
-│  ┌───────────────────────────┼───────────────────────────┐  │
-│  │                Auto Scaling Group                      │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │  │
-│  │  │   Node 1    │  │   Node 2    │  │   Node N    │    │  │
-│  │  │  (Primary)  │  │  (Replica)  │  │  (Replica)  │    │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘    │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>(Primary)"]
+            n2["Node 2<br/>(Replica)"]
+            n3["Node N<br/>(Replica)"]
+        end
+        alb --> asg
+    end
 ```
 
 ## Supported Configurations

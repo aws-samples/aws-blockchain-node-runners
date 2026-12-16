@@ -1,34 +1,37 @@
-.features {
-  padding: 4rem 0 1rem;
-  width: 100%;
-}
-
 .featureList {
-  list-style: none;
-  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: max(32px, var(--aws-module)) var(--aws-gutter);
   margin: 0;
-  row-gap: 2.5rem;
+  padding: 0;
+  list-style: none;
 }
 
 .feature {
   display: grid;
   align-content: start;
-  gap: 0.75rem;
-  padding-top: 1.25rem;
-  border-top: 2px solid var(--ifm-color-primary);
-}
-
-.feature h3 {
-  font-size: 1.375rem;
-}
-
-.feature p {
-  color: var(--ifm-color-emphasis-700);
+  gap: 1rem;
   margin: 0;
 }
 
-@media screen and (max-width: 996px) {
+.featureTitle {
+  margin: 0;
+  font-family: var(--aws-font-display);
+  font-weight: 500;
+  font-size: var(--aws-card-headline-size);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.featureBody {
+  margin: 0;
+  font-size: var(--aws-body-size);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+@media screen and (max-width: 1023.98px) {
   .featureList {
-    row-gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

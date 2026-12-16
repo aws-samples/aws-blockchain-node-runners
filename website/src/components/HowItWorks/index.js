@@ -1,5 +1,7 @@
 import React from 'react';
+import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import {BlockMasthead} from '@site/src/components/BrandBlocks';
 import styles from './styles.module.css';
 
 const Steps = [
@@ -19,10 +21,10 @@ const Steps = [
     title: 'AI picks the blueprint',
     description: (
       <>
-        Node Runners loads the matching <strong>blueprint</strong> — a
-        self-contained package with the protocol&apos;s configuration,
-        node-setup scripts, and healthcheck logic — and the AI recommends
-        instance types, storage, and a cost estimate.
+        Node Runners loads the matching blueprint — a self-contained package
+        with the protocol&apos;s configuration, node-setup scripts, and
+        healthcheck logic — and the AI recommends instance types, storage, and
+        a cost estimate.
       </>
     ),
   },
@@ -52,29 +54,33 @@ const Steps = [
 
 export default function HowItWorks() {
   return (
-    <section className={styles.howItWorks}>
-      <div className="container">
-        <div className={styles.sectionHead}>
-          <p className={styles.eyebrow}>How it works</p>
-          <h2 className={styles.sectionTitle}>
+    <section
+      className={clsx('aws-surface-off-white', 'aws-section', 'aws-section--strip')}
+      aria-labelledby="how-it-works-heading">
+      <BlockMasthead preset="cluster" side="end">
+        <div className="aws-section-head">
+          <p className="aws-tag">How it works</p>
+          <h2 className="aws-section-title" id="how-it-works-heading">
             One universal CDK app, driven by AI
           </h2>
-          <p className={styles.sectionLead}>
+          <p className="aws-section-lead">
             A pluggable blueprint per protocol, and an AI assistant that
             drives the whole workflow from a plain-language request.
           </p>
         </div>
+      </BlockMasthead>
+      <div className="aws-container">
         <ol className={styles.flow}>
           {Steps.map((step) => (
-            <li key={step.number} className={styles.flowStep}>
+            <li key={step.number} className={clsx('aws-rule-top', styles.flowStep)}>
               <span className={styles.flowN}>{step.number}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+              <h3 className={styles.flowTitle}>{step.title}</h3>
+              <p className={styles.flowBody}>{step.description}</p>
             </li>
           ))}
         </ol>
         <Link
-          className={styles.learnMoreLink}
+          className="aws-link aws-link--arrow"
           to="/docs/getting-started/why-node-runners">
           Why Node Runners instead of a managed RPC provider or DIY on EC2?
         </Link>
