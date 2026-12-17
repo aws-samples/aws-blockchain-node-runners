@@ -312,7 +312,7 @@ Follow the pattern from `blueprints/dummy/user-data/syncchecker.sh` if it exists
 Create comprehensive README following this exact structure:
 
 1. **Title and Introduction**: Protocol description and purpose
-2. **Overview of Deployment Architectures**: Single Node and HA (with diagrams)
+2. **Overview of Deployment Architectures**: Single Node and HA, each with a Mermaid `flowchart` diagram (a fenced `mermaid` code block, not ASCII art). Copy the structure from `blueprints/dummy/README.md`: VPC, Public Subnet and EC2 Instance as nested `subgraph`s for the single node; a load balancer arrow into an Auto Scaling Group `subgraph` of Node 1, Node 2 and Node N for HA
 3. **Supported Configurations**: Table of available client configurations
 4. **Infrastructure Requirements**: Instance types, storage, network traffic tables
 5. **Setup Instructions**:

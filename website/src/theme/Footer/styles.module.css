@@ -1,22 +1,14 @@
 .footer {
-  background: var(--aws-gray-1000);
-  padding: 4rem 0 1.5rem;
+  padding-block: max(48px, calc(var(--aws-module) * 1.5))
+    max(32px, var(--aws-module));
   font-size: 0.9375rem;
-  color: var(--aws-gray-200);
-}
-
-.wrap {
-  max-width: 75rem;
-  margin: 0 auto;
-  padding: 0 2.5rem;
 }
 
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
-  gap: 3rem;
-  padding-bottom: 3rem;
-  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+  gap: 3rem var(--aws-gutter);
+  align-items: start;
 }
 
 .brand {
@@ -26,73 +18,78 @@
   max-width: 28rem;
 }
 
+/* The primary logo file pads its artwork (64% of the file width). Negative
+   margins align the artwork with the grid; the 100 px file shows a 64 px
+   artwork, above the 20 px minimum. */
 .logo {
-  width: 3.375rem;
   display: block;
+  width: 100px;
   height: auto;
+  margin: -11.5px -18px -11.5px -18px;
 }
 
-.muted {
-  color: var(--aws-gray-450);
+.note {
   margin: 0;
+  color: var(--aws-warm-gray);
+  line-height: 1.3;
 }
 
-.muted code {
-  background: rgb(255 255 255 / 0.1);
-  color: var(--aws-gray-150);
-  border: 0;
+.note code {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--aws-warm-gray);
+  background: none;
+  color: var(--aws-white);
   font-size: 0.9em;
 }
 
 .heading {
-  font-size: 0.8125rem;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 400;
-  margin-bottom: 0.75rem;
-  color: var(--aws-gray-400);
+  margin: 0 0 1rem;
+  font-family: var(--aws-font-text);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
 .grid ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .grid a {
-  color: var(--aws-gray-200);
+  color: var(--aws-white);
   text-decoration: none;
 }
 
 .grid a:hover {
-  color: #fff;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .legal {
-  margin-top: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  margin: max(40px, calc(var(--aws-module) * 1.25)) 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--aws-warm-gray);
+  color: var(--aws-white);
+  font-size: 0.875rem;
   letter-spacing: 0.02em;
-  color: var(--aws-gray-450);
 }
 
-@media screen and (max-width: 996px) {
+@media screen and (max-width: 1023.98px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .brand {
+    grid-column: 1 / -1;
   }
 }
 
 @media screen and (max-width: 600px) {
-  .wrap {
-    padding: 0 1.25rem;
-  }
-
-  .footer {
-    padding: 3rem 0 1.25rem;
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

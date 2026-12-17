@@ -15,6 +15,10 @@ repos:
       # lines can be significant, and stripping them risks altering generated
       # content. Trailing whitespace is non-critical hygiene, so we skip it.
       - id: end-of-file-fixer
+        # The AWS logo files are the AWS Brand Library's originals and must stay
+        # byte-for-byte unchanged (the brand lint matches them by SHA-256), so
+        # the hook must not append a final newline to them.
+        exclude: '^website/static/img/AWS_Logo_.*\.svg$'
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=2000]
