@@ -321,7 +321,7 @@ Each protocol can define custom environment variables using a prefix. These vari
 **Example for Ethereum**:
 ```bash
 # Prefix: ETH
-ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://beaconstate.info"
+ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://mainnet.checkpoint.sigp.io"
 ```
 
 **Example for Solana**:
@@ -469,7 +469,7 @@ Blueprint packages follow the naming convention `aws-bnr-blueprint-<protocol>` (
 
 ```json
 [
-  "ETH_CONSENSUS_CHECKPOINT_SYNC_URL=https://beaconstate.info",
+  "ETH_CONSENSUS_CHECKPOINT_SYNC_URL=https://mainnet.checkpoint.sigp.io",
   "ETH_CUSTOM_PARAM=default_value"
 ]
 ```
