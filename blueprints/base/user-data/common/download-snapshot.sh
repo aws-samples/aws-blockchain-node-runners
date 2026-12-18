@@ -19,7 +19,7 @@
 #   4. Ensures chain data ends up directly in /data (the HOST_DATA_DIR mapped into the container)
 #   5. Writes /data/snapshot_downloaded sentinel on success
 #
-# The upstream base/node docker-compose.yml maps HOST_DATA_DIR:/data inside the
+# The upstream base/base docker-compose.yml maps HOST_DATA_DIR:/data inside the
 # container. Both the reth entrypoint (RETH_DATA_DIR=/data) and geth entrypoint
 # (GETH_DATA_DIR=/data) expect chain data directly under /data.
 #
@@ -166,7 +166,7 @@ rm -f "$STAGING_DOWNLOAD_PATH/snapshot-archive"
 echo "Snapshot extracted"
 
 # Move extracted data so chain data ends up directly in /data.
-# The upstream base/node docker-compose maps HOST_DATA_DIR:/data into the container,
+# The upstream base/base docker-compose maps HOST_DATA_DIR:/data into the container,
 # and both entrypoints use /data as their data directory.
 # Snapshot archives can have arbitrary nesting (e.g. snapshots/mainnet/download/db/...)
 # so we search without depth limits for the actual data root.
