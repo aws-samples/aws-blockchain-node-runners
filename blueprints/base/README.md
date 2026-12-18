@@ -49,7 +49,7 @@ flowchart TB
 
 | Configuration | Execution | Consensus | Snapshot Support | Best For |
 |--------------|-----------|-----------|------------------|----------|
-| base-reth-v1.2.0-full.yml | base-reth-node | base-consensus | Yes | Production RPC (recommended) |
+| base-reth-v1.7.0-full.yml | base-reth-node | base-consensus | Yes | Production RPC (recommended) |
 
 **Note:** As of the Base Azul upgrade (May 21, 2026 mainnet), only `base-reth-node` + `base-consensus` is supported. op-geth, nethermind, and op-node are no longer compatible with Base mainnet. This blueprint uses snapshot restoration for fast initial sync (hours instead of days).
 
@@ -204,38 +204,27 @@ See [Traffic Shaping Documentation](/docs/guides/traffic-shaping) for details.
 
 ### Snapshot Restoration
 
-Snapshots significantly reduce initial sync time by restoring chain data from a pre-synced archive. This is supported for reth configurations and follows the process documented at [docs.base.org](https://docs.base.org/base-chain/node-operators/snapshots).
+Snapshots cut the initial sync time by restoring chain data from a pre-synced copy. This is supported for reth configurations and follows [docs.base.org](https://docs.base.org/base-chain/node-operators/snapshots).
 
-To enable snapshot restoration, set the following in your `.env` file:
+> **V1 snapshots are gone.** Base stopped publishing V1 snapshots on 2026-10-05. Only V2 snapshots are published, and they are fetched with `base-reth-node download`, not from a `*-snapshots.base.org` archive URL. `SNAPSHOT_DOWNLOAD_URL` and `SNAPSHOT_STAGING_VOL_SIZE` are no longer used by this blueprint.
+
+To enable snapshot restoration, set this in your `.env` file:
 
 ```bash
 SNAPSHOT_ENABLED="true"
-SNAPSHOT_DOWNLOAD_URL="https://mainnet-reth-archive-snapshots.base.org"
 ```
 
-Available snapshot URLs:
-
-| Network | Type | URL |
-|---------|------|-----|
-| Mainnet | Archive (recommended) | `https://mainnet-reth-archive-snapshots.base.org` |
-| Mainnet | Pruned | `https://mainnet-reth-pruned-snapshots.base.org` |
-| Sepolia | Archive (recommended) | `https://sepolia-reth-archive-snapshots.base.org` |
-| Sepolia | Pruned | `https://sepolia-reth-pruned-snapshots.base.org` |
-
-**How it works**: During first boot, the node.sh script automatically:
-1. Resolves the latest snapshot filename from the `SNAPSHOT_DOWNLOAD_URL/latest` endpoint
-2. Downloads the snapshot archive using `wget`
-3. Extracts the archive (supports `.tar.zst` and `.tar.gz` formats)
-4. Moves the chain data into the execution client's data directory
-5. Starts the node, which syncs from the snapshot's block height
+**How it works**: On first boot, `node.sh` runs `download-snapshot.sh`, which:
+1. Pulls the published image `ghcr.io/base/node:<base_node_tag>` (the tag from the configuration file)
+2. Runs `base-reth-node download --full --datadir /data --chain <base|base-sepolia> --resumable`
+3. Writes `/data/snapshot_downloaded` when it succeeds
+4. The node then starts from the snapshot's block height
 
 **Notes**:
-- Snapshot restoration only runs on first boot when the data directory is empty
-- Archive snapshots are recommended for most use cases
-- Pruned snapshots are smaller but have limited historical data
-- Download time depends on network speed; mainnet archives are ~1-2 TB
-
-> **Large snapshots**: Base mainnet archives can exceed available `/data` space during download and extraction (peak usage = compressed archive + extracted data). Configure a temporary staging volume with `SNAPSHOT_STAGING_VOL_SIZE` (in GiB) to avoid disk overflow. See the [Snapshot Staging Guide](/docs/guides/snapshot-staging) for volume sizing guidance and cost analysis.
+- Only the `--full` preset is used. For `--minimal` or `--archive`, run the download yourself (see Troubleshooting).
+- Snapshot restoration only runs on first boot when the data directory is empty.
+- If the download fails, the node syncs from genesis.
+- **Disk size:** the tool extracts on the same volume it downloads to. On Base Sepolia, `--full` was measured at about 496 GB downloaded plus 736 GB extracted, and a 1000 GB EBS volume ran out of space. Use at least **1800 GB** of EBS on Sepolia. On Base Mainnet, `--full` is about 1.5 TB to download (per the Base docs); allow well over 3 TB. The instance-store samples have enough room.
 
 ## Troubleshooting
 
@@ -281,9 +270,9 @@ If snapshot download fails during initial setup, the node will fall back to sync
 
 1. Connect to the instance: `aws ssm start-session --target $INSTANCE_ID`
 2. Stop the node: `sudo systemctl stop node`
-3. Clear the data directory: `sudo rm -rf /data/execution/*`
-4. Re-run the snapshot download manually following the steps in [Base snapshot docs](https://docs.base.org/base-chain/node-operators/snapshots)
-5. Set ownership: `sudo chown -R bcuser:bcuser /data/execution`
+3. Clear the data directory contents: `sudo find /data -mindepth 1 -delete`
+4. Re-run the download: `sudo docker run --rm -v /data:/data --entrypoint ./base-reth-node ghcr.io/base/node:<base_node_tag> download --full --datadir /data --chain <base|base-sepolia> --resumable` (see [Base snapshot docs](https://docs.base.org/base-chain/node-operators/snapshots))
+5. Set ownership: `sudo chown -R bcuser:bcuser /data`
 6. Start the node: `sudo systemctl start node`
 
 ### op-node Not Syncing
@@ -308,7 +297,7 @@ See [Troubleshooting Guide](/docs/guides/troubleshooting) for detailed diagnosti
 
 ### Upgrading Client Versions
 
-1. Copy the configuration `.yml` file to the new version and update `base_node_tag`
+1. Copy the configuration `.yml` file to the new version and update `base_node_tag` to a stable [base/base](https://github.com/base/base/releases) tag
 2. Update `CLIENT_CONFIG` in `.env` to the new file name
 3. Redeploy: `npx cdk deploy --json --outputs-file deploy-output-base-mainnet.json`
 
@@ -390,18 +379,18 @@ This is an upstream geth issue (see [go-ethereum#26429](https://github.com/ether
 
 ### Client Release Channels
 
-The Base node is built from source by cloning the [base/node](https://github.com/base/node) repository at a **pinned release tag** and running `docker compose build`. The deployed version is therefore governed by `base_node_tag` in [`configurations/base-reth-v1.2.0-full.yml`](configurations/base-reth-v1.2.0-full.yml) — `node.sh` clones exactly that ref and refuses a moving branch (`main`/`master`/`HEAD`). The individual client binaries (base-reth-node, base-consensus) are pinned inside that tagged release's `versions.env`, so reading `versions.env` is informational only.
+The Base node is built from source by cloning the [base/base](https://github.com/base/base) repository at a **pinned release tag** and running `docker compose build`. (`base/node` was archived on 2026-09-08; its node setup now lives in `base/base`.) The deployed version is therefore governed by `base_node_tag` in [`configurations/base-reth-v1.7.0-full.yml`](configurations/base-reth-v1.7.0-full.yml) — `node.sh` clones exactly that ref and refuses a moving branch (`main`/`master`/`HEAD`). The client versions (base-reth-node, base-consensus) are those of the tagged release; the variable names `base_node_repo` and `base_node_tag` are kept from the `base/node` era.
 
-To upgrade Base, set `base_node_tag` to a newer [base/node release tag](https://github.com/base/node/tags) and rename the configuration file to match (e.g. `base-reth-v1.2.0-full.yml`), updating `package.json` and the sample `.env` files' `CLIENT_CONFIG`. The `@version-update` workflow handles this.
+To upgrade Base, set `base_node_tag` to a newer **stable** [base/base release tag](https://github.com/base/base/releases) (not a release candidate such as `v1.7.1-rc.1`) and rename the configuration file to match (e.g. `base-reth-v1.7.0-full.yml`), updating `package.json` and the sample `.env` files' `CLIENT_CONFIG`. The `@version-update` workflow handles this.
 
 | Client | Repo | Query method | Version line | Prereleases |
 |--------|------|--------------|--------------|-------------|
-| base/node (repo ref) | [base/node](https://github.com/base/node/releases) | tags → set `base_node_tag` | * | stable only |
+| base/base (repo ref) | [base/base](https://github.com/base/base/releases) | tags → set `base_node_tag` | * | stable only |
 
 > Column legend — **Repo**: canonical `owner/repo` (link goes to the releases page). **Query method**: `releases/latest` = newest non-prerelease via GitHub API (`https://api.github.com/repos/{repo}/releases/latest`); `tags` = list `/tags` and pick the highest matching semver; `releases` = list `/releases` and pick the newest matching the prerelease policy; `pinned-file` = read the named file at the given ref. **Version line**: constrains updates to a release line (`*` = any). **Prereleases**: whether beta/RC tags are eligible.
 
 - [Base Documentation](https://docs.base.org)
-- [Base Node GitHub](https://github.com/base/node)
+- [Base GitHub (node source)](https://github.com/base/base)
 - [Base Snapshots](https://docs.base.org/base-chain/node-operators/snapshots)
 - [OP Stack Documentation](https://docs.optimism.io)
 - [Base RPC API Reference](https://docs.base.org/docs/tools/node-providers)
