@@ -646,7 +646,7 @@ Add Frankendancer (hybrid Firedancer/Agave) client support to `blueprints/solana
   - [x] 55.1 `.env-mainnet-beta-frankendancer-rpc-base` (i7i.12xlarge, TRAFFIC_SHAPING_ENABLED=true, 2-volume /data+/accounts, SOLANA_NODE_IDENTITY_SECRET_ARN=none). _Requirements: 25.6_
   - [x] 55.2 `.env-mainnet-beta-frankendancer-rpc-extended` (i7i.24xlarge). _Requirements: 25.6_
   - [x] 55.3 `.env-mainnet-beta-frankendancer-rpc-base-ha` (DEPLOYMENT_MODE=ha-nodes + HA config). _Requirements: 25.6_
-  - [x] 55.4 `.env-testnet-frankendancer-rpc-base` (BC_NETWORK=testnet, i7i.4xlarge). _Requirements: 25.6_
+  - [x] 55.4 `.env-testnet-frankendancer-rpc-base` (BC_NETWORK=testnet, i7i.8xlarge). _Requirements: 25.6_
   - [ ]* 55.5 Property test: Frankendancer sample env consistency. _Validates: 25.6_
 
 - [x] 56. Checkpoint — verify all new files and modifications; ask the user if questions arise.
