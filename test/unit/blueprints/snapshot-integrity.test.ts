@@ -44,9 +44,14 @@ describe('Snapshot download integrity guards', () => {
     describe('Base helper', () => {
         const script = fs.readFileSync(baseHelper, 'utf8');
 
-        it('enforces HTTPS on SNAPSHOT_DOWNLOAD_URL', () => {
-            expect(script).toMatch(/https:\/\/\*\) ;;/);
-            expect(script).toMatch(/refusing non-HTTPS SNAPSHOT_DOWNLOAD_URL/);
+        it('downloads the V2 snapshot with base-reth-node download, not a V1 archive URL', () => {
+            expect(script).toMatch(/download --full --datadir \/data --chain "\$CHAIN" --resumable/);
+            expect(script).not.toMatch(/SNAPSHOT_DOWNLOAD_URL|wget/);
+        });
+
+        it('only accepts a plain release tag for the image reference', () => {
+            expect(script).toMatch(/\^v\[0-9\]\+/);
+            expect(script).toMatch(/ghcr\.io\/base\/node:\$\{BASE_NODE_TAG\}/);
         });
     });
 });

@@ -204,38 +204,27 @@ See [Traffic Shaping Documentation](/docs/guides/traffic-shaping) for details.
 
 ### Snapshot Restoration
 
-Snapshots significantly reduce initial sync time by restoring chain data from a pre-synced archive. This is supported for reth configurations and follows the process documented at [docs.base.org](https://docs.base.org/base-chain/node-operators/snapshots).
+Snapshots cut the initial sync time by restoring chain data from a pre-synced copy. This is supported for reth configurations and follows [docs.base.org](https://docs.base.org/base-chain/node-operators/snapshots).
 
-To enable snapshot restoration, set the following in your `.env` file:
+> **V1 snapshots are gone.** Base stopped publishing V1 snapshots on 2026-10-05. Only V2 snapshots are published, and they are fetched with `base-reth-node download`, not from a `*-snapshots.base.org` archive URL. `SNAPSHOT_DOWNLOAD_URL` and `SNAPSHOT_STAGING_VOL_SIZE` are no longer used by this blueprint.
+
+To enable snapshot restoration, set this in your `.env` file:
 
 ```bash
 SNAPSHOT_ENABLED="true"
-SNAPSHOT_DOWNLOAD_URL="https://mainnet-reth-archive-snapshots.base.org"
 ```
 
-Available snapshot URLs:
-
-| Network | Type | URL |
-|---------|------|-----|
-| Mainnet | Archive (recommended) | `https://mainnet-reth-archive-snapshots.base.org` |
-| Mainnet | Pruned | `https://mainnet-reth-pruned-snapshots.base.org` |
-| Sepolia | Archive (recommended) | `https://sepolia-reth-archive-snapshots.base.org` |
-| Sepolia | Pruned | `https://sepolia-reth-pruned-snapshots.base.org` |
-
-**How it works**: During first boot, the node.sh script automatically:
-1. Resolves the latest snapshot filename from the `SNAPSHOT_DOWNLOAD_URL/latest` endpoint
-2. Downloads the snapshot archive using `wget`
-3. Extracts the archive (supports `.tar.zst` and `.tar.gz` formats)
-4. Moves the chain data into the execution client's data directory
-5. Starts the node, which syncs from the snapshot's block height
+**How it works**: On first boot, `node.sh` runs `download-snapshot.sh`, which:
+1. Pulls the published image `ghcr.io/base/node:<base_node_tag>` (the tag from the configuration file)
+2. Runs `base-reth-node download --full --datadir /data --chain <base|base-sepolia> --resumable`
+3. Writes `/data/snapshot_downloaded` when it succeeds
+4. The node then starts from the snapshot's block height
 
 **Notes**:
-- Snapshot restoration only runs on first boot when the data directory is empty
-- Archive snapshots are recommended for most use cases
-- Pruned snapshots are smaller but have limited historical data
-- Download time depends on network speed; mainnet archives are ~1-2 TB
-
-> **Large snapshots**: Base mainnet archives can exceed available `/data` space during download and extraction (peak usage = compressed archive + extracted data). Configure a temporary staging volume with `SNAPSHOT_STAGING_VOL_SIZE` (in GiB) to avoid disk overflow. See the [Snapshot Staging Guide](/docs/guides/snapshot-staging) for volume sizing guidance and cost analysis.
+- Only the `--full` preset is used. For `--minimal` or `--archive`, run the download yourself (see Troubleshooting).
+- Snapshot restoration only runs on first boot when the data directory is empty.
+- If the download fails, the node syncs from genesis.
+- **Disk size:** the tool extracts on the same volume it downloads to. On Base Sepolia, `--full` was measured at about 496 GB downloaded plus 736 GB extracted, and a 1000 GB EBS volume ran out of space. Use at least **1800 GB** of EBS on Sepolia. On Base Mainnet, `--full` is about 1.5 TB to download (per the Base docs); allow well over 3 TB. The instance-store samples have enough room.
 
 ## Troubleshooting
 
@@ -281,9 +270,9 @@ If snapshot download fails during initial setup, the node will fall back to sync
 
 1. Connect to the instance: `aws ssm start-session --target $INSTANCE_ID`
 2. Stop the node: `sudo systemctl stop node`
-3. Clear the data directory: `sudo rm -rf /data/execution/*`
-4. Re-run the snapshot download manually following the steps in [Base snapshot docs](https://docs.base.org/base-chain/node-operators/snapshots)
-5. Set ownership: `sudo chown -R bcuser:bcuser /data/execution`
+3. Clear the data directory contents: `sudo find /data -mindepth 1 -delete`
+4. Re-run the download: `sudo docker run --rm -v /data:/data --entrypoint ./base-reth-node ghcr.io/base/node:<base_node_tag> download --full --datadir /data --chain <base|base-sepolia> --resumable` (see [Base snapshot docs](https://docs.base.org/base-chain/node-operators/snapshots))
+5. Set ownership: `sudo chown -R bcuser:bcuser /data`
 6. Start the node: `sudo systemctl start node`
 
 ### op-node Not Syncing
