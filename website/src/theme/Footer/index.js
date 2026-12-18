@@ -1,29 +1,31 @@
 import React from 'react';
+import clsx from 'clsx';
+import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
-// Custom Footer, matching the structure and style of the Blockchain
-// Snapshots on AWS landing page (https://awslabs.github.io/blockchain-snapshots/):
-// a brand column with the AWS logo and a disclaimer paragraph, two link
-// columns (Project, Ecosystem), and a legal line.
+// Custom footer, matching the structure of the Blockchain Snapshots on AWS
+// landing page (https://awslabs.github.io/blockchain-snapshots/): a brand
+// column with the AWS logo and a disclaimer paragraph, two link columns
+// (Project, Web3 on AWS), and a legal line. It sits on a Black surface with the
+// two-color white primary logo (the library file, unchanged).
 export default function Footer() {
-  const logo = useBaseUrl('img/cube-logo-white.svg');
+  const logo = useBaseUrl('img/AWS_Logo_Primary_RGB_2c_White.svg');
   const year = new Date().getFullYear();
-
   return (
-    <footer className={styles.footer}>
-      <div className={styles.wrap}>
+    <footer className={clsx('aws-surface-black', styles.footer)}>
+      <div className="aws-container">
         <div className={styles.grid}>
           <div className={styles.brand}>
             <img className={styles.logo} src={logo} alt="AWS" />
-            <p className={styles.muted}>
+            <p className={styles.note}>
               Provided &ldquo;AS IS&rdquo; without warranty. This is an{' '}
               <code>aws-samples</code> project, not an AWS service, and
               carries no SLA.
             </p>
           </div>
-          <div>
-            <h3 className={styles.heading}>Project</h3>
+          <nav aria-label="Project">
+            <h2 className={styles.heading}>Project</h2>
             <ul>
               <li>
                 <a href="https://github.com/aws-samples/aws-blockchain-node-runners">
@@ -31,7 +33,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/docs/getting-started/quickstart">Getting started</a>
+                <Link to="/docs/getting-started/quickstart">Getting started</Link>
               </li>
               <li>
                 <a href="https://github.com/aws-samples/aws-blockchain-node-runners/blob/main/LICENSE">
@@ -49,9 +51,9 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
-          </div>
-          <div>
-            <h3 className={styles.heading}>Web3 on AWS</h3>
+          </nav>
+          <nav aria-label="Web3 on AWS">
+            <h2 className={styles.heading}>Web3 on AWS</h2>
             <ul>
               <li>
                 <a href="https://aws.amazon.com/web3/">Web3 on AWS</a>
@@ -75,7 +77,7 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
         </div>
         <p className={styles.legal}>
           © {year}, Amazon Web Services, Inc. or its affiliates. All rights

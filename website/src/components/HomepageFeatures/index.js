@@ -1,5 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
+import BlockStrip from '@site/src/components/BrandBlocks';
 import styles from './styles.module.css';
 
 const FeatureList = [
@@ -34,18 +35,20 @@ const FeatureList = [
 
 function Feature({title, description}) {
   return (
-    <li className={clsx('col col--4', styles.feature)}>
-      <h3>{title}</h3>
-      <p>{description}</p>
+    <li className={clsx('aws-rule-top', styles.feature)}>
+      <h3 className={styles.featureTitle}>{title}</h3>
+      <p className={styles.featureBody}>{description}</p>
     </li>
   );
 }
 
 export default function HomepageFeatures() {
   return (
-    <section className={styles.features}>
-      <div className="container">
-        <ul className={clsx('row', styles.featureList)}>
+    <section
+      className={clsx('aws-surface-white', 'aws-section', 'aws-section--strip')}>
+      <BlockStrip preset="valley" className="aws-strip" />
+      <div className="aws-container">
+        <ul className={styles.featureList}>
           {FeatureList.map((props, idx) => (
             <Feature key={idx} {...props} />
           ))}

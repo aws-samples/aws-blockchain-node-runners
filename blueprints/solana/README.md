@@ -10,50 +10,42 @@ The Solana protocol supports two deployment modes, each compatible with both Aga
 
 A single EC2 instance running the selected validator client in RPC mode, suitable for development, testing, and production RPC access.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                    Public Subnet                         ││
-│  │  ┌─────────────────────────────────────────────────────┐││
-│  │  │         EC2 Instance (Solana Node)                  │││
-│  │  │  ┌──────────────────────────────────────────────┐   │││
-│  │  │  │    Agave or Frankendancer (RPC Mode)         │   │││
-│  │  │  │  Port 8899 (JSON RPC) - internal only        │   │││
-│  │  │  │  Port 8900 (WebSocket) - internal only       │   │││
-│  │  │  │  Ports 8001-8040 (Gossip + P2P) - public     │   │││
-│  │  │  │  Port 8003/UDP (Shred/Turbine) - public      │   │││
-│  │  │  │  Dynamic port range: 8004-8040 (both clients)│   │││
-│  │  │  └──────────────────────────────────────────────┘   │││
-│  │  │  ┌──────────────────────────────────────────────┐   │││
-│  │  │  │  NVMe /data (2 TB+) - Ledger               │   │││
-│  │  │  │  NVMe /accounts (500 GB+) - Accounts DB    │   │││
-│  │  │  └──────────────────────────────────────────────┘   │││
-│  │  └─────────────────────────────────────────────────────┘││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (Solana Node)"]
+                direction TB
+                client["Agave or Frankendancer (RPC Mode)<br/>Port 8899 (JSON RPC) - internal only<br/>Port 8900 (WebSocket) - internal only<br/>Ports 8001-8040 (Gossip + P2P) - public<br/>Port 8003/UDP (Shred/Turbine) - public<br/>Dynamic port range: 8004-8040 (both clients)"]
+                ledger[("NVMe /data (2 TB+)<br/>Ledger")]
+                accounts[("NVMe /accounts (500 GB+)<br/>Accounts DB")]
+                client ~~~ ledger
+                client ~~~ accounts
+            end
+        end
+    end
 ```
 
 ### High Availability (HA) Deployment
 
 Multiple EC2 instances behind an Application Load Balancer with auto-scaling for production RPC workloads.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │           Application Load Balancer (Port 8899)          ││
-│  └─────────────────────────────────────────────────────────┘│
-│                              │                               │
-│  ┌───────────────────────────┼───────────────────────────┐  │
-│  │                Auto Scaling Group                      │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │  │
-│  │  │   Node 1    │  │   Node 2    │  │   Node N    │    │  │
-│  │  │ Agave or FD │  │ Agave or FD │  │ Agave or FD │    │  │
-│  │  │  (RPC Mode) │  │  (RPC Mode) │  │  (RPC Mode) │    │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘    │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer<br/>(Port 8899)"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>Agave or FD<br/>(RPC Mode)"]
+            n2["Node 2<br/>Agave or FD<br/>(RPC Mode)"]
+            n3["Node N<br/>Agave or FD<br/>(RPC Mode)"]
+        end
+        alb --> asg
+    end
 ```
 
 ## Supported Configurations

@@ -10,46 +10,38 @@ The Ethereum protocol supports two deployment modes:
 
 A single EC2 instance running both execution and consensus clients, suitable for development, testing, and small-scale production use.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                    Public Subnet                         ││
-│  │  ┌─────────────────────────────────────────────────────┐││
-│  │  │         EC2 Instance (Ethereum Node)                │││
-│  │  │  ┌──────────────┐  ┌──────────────┐                │││
-│  │  │  │  Execution   │  │  Consensus   │                │││
-│  │  │  │   Client     │◄─┤   Client     │                │││
-│  │  │  │  (Geth/Reth) │  │ (Lighthouse) │                │││
-│  │  │  └──────────────┘  └──────────────┘                │││
-│  │  │  ┌─────────────────────────────────────────────┐   │││
-│  │  │  │    EBS Volume (/data) - 3+ TB gp3          │   │││
-│  │  │  └─────────────────────────────────────────────┘   │││
-│  │  └─────────────────────────────────────────────────────┘││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (Ethereum Node)"]
+                direction LR
+                cons["Consensus Client<br/>(Lighthouse)"] --> exec["Execution Client<br/>(Geth/Reth)"]
+                exec ~~~ ebs[("EBS Volume (/data)<br/>3+ TB gp3")]
+            end
+        end
+    end
 ```
 
 ### High Availability (HA) Deployment
 
 Multiple EC2 instances behind an Application Load Balancer with auto-scaling for production workloads.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                Application Load Balancer                 ││
-│  │                    (Port 8545 RPC)                       ││
-│  └─────────────────────────────────────────────────────────┘│
-│                              │                               │
-│  ┌───────────────────────────┼───────────────────────────┐  │
-│  │                Auto Scaling Group                      │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │  │
-│  │  │   Node 1    │  │   Node 2    │  │   Node N    │    │  │
-│  │  │ Exec + Cons │  │ Exec + Cons │  │ Exec + Cons │    │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘    │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer<br/>(Port 8545 RPC)"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>Exec + Cons"]
+            n2["Node 2<br/>Exec + Cons"]
+            n3["Node N<br/>Exec + Cons"]
+        end
+        alb --> asg
+    end
 ```
 
 ## Supported Configurations

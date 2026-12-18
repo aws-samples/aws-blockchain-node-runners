@@ -1,0 +1,78 @@
+/* One block is 1/24 of the page width (60 px at 1440 px), never under 40 px or over 72 px: see
+   --aws-block in custom.css. A composition is `--cols` blocks wide and `--rows` blocks high. */
+.strip {
+  width: 100%;
+  overflow: hidden;
+}
+
+.svg {
+  display: block;
+  width: calc(var(--cols) * var(--aws-block));
+  max-width: none;
+  height: auto;
+}
+
+/* A composition wider than the page is cropped evenly on both sides; a narrower one is centered. */
+.center .svg {
+  margin-left: calc((100% - var(--cols) * var(--aws-block)) / 2);
+}
+
+.start .svg {
+  margin-left: 0;
+}
+
+.end .svg {
+  margin-left: auto;
+}
+
+/* Masthead: the blocks sit at the page edge and the section head fills the row beside them. */
+.masthead {
+  position: relative;
+  min-height: calc(var(--rows) * var(--aws-block));
+  margin-block: calc(var(--aws-module) * 1.1);
+}
+
+.mastheadStrip {
+  position: absolute;
+  top: 0;
+  width: calc(var(--cols) * var(--aws-block));
+}
+
+.mastheadEnd .mastheadStrip {
+  right: 0;
+}
+
+.mastheadStart .mastheadStrip {
+  left: 0;
+}
+
+/* Text beside the blocks; the first line sits level with the top of the blocks. */
+.mastheadText {
+  padding-top: calc(var(--aws-block) * 0.15);
+}
+
+.mastheadStart .mastheadText {
+  margin-left: calc((var(--cols) + 1) * var(--aws-block));
+  padding-right: var(--aws-margin);
+}
+
+@media screen and (max-width: 959.98px) {
+  .masthead {
+    min-height: 0;
+  }
+
+  .mastheadStrip {
+    position: static;
+    width: 100%;
+    margin-bottom: calc(var(--aws-module) * 0.75);
+  }
+
+  .mastheadStart .mastheadText {
+    margin-left: 0;
+    padding-inline: var(--aws-margin);
+  }
+
+  .mastheadText {
+    padding-top: 0;
+  }
+}

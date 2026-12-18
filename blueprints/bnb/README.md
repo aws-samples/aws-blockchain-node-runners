@@ -6,43 +6,36 @@ This protocol implementation provides support for running BNB Smart Chain (BSC) 
 
 ### Single Node Deployment
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │                    Public Subnet                         ││
-│  │  ┌─────────────────────────────────────────────────────┐││
-│  │  │           EC2 Instance (BSC Node)                   │││
-│  │  │  ┌──────────────────────────────────────────────┐   │││
-│  │  │  │              BSC Geth                        │   │││
-│  │  │  │   (execution + consensus via Parlia)         │   │││
-│  │  │  │   RPC: Port 8545 | P2P: Port 30303          │   │││
-│  │  │  └──────────────────────────────────────────────┘   │││
-│  │  │  ┌──────────────────────────────────────────────┐   │││
-│  │  │  │    EBS Volume (/data) - 4 TB gp3             │   │││
-│  │  │  └──────────────────────────────────────────────┘   │││
-│  │  └─────────────────────────────────────────────────────┘││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        subgraph subnet["Public Subnet"]
+            direction TB
+            subgraph ec2["EC2 Instance (BSC Node)"]
+                direction TB
+                client["BSC Geth<br/>(execution + consensus<br/>via Parlia)<br/>RPC: Port 8545<br/>P2P: Port 30303"]
+                ebs[("EBS Volume (/data)<br/>4 TB gp3")]
+            end
+        end
+    end
 ```
 
 ### High Availability (HA) Deployment
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         VPC (Default)                        │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │           Application Load Balancer (Port 8545)          ││
-│  └─────────────────────────────────────────────────────────┘│
-│                              │                               │
-│  ┌───────────────────────────┼───────────────────────────┐  │
-│  │                Auto Scaling Group                      │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │  │
-│  │  │   Node 1    │  │   Node 2    │  │   Node N    │    │  │
-│  │  │  BSC Geth   │  │  BSC Geth   │  │  BSC Geth   │    │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘    │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph vpc["VPC (Default)"]
+        direction TB
+        alb["Application Load Balancer<br/>(Port 8545)"]
+        subgraph asg["Auto Scaling Group"]
+            direction TB
+            n1["Node 1<br/>BSC Geth"]
+            n2["Node 2<br/>BSC Geth"]
+            n3["Node N<br/>BSC Geth"]
+        end
+        alb --> asg
+    end
 ```
 
 ## Supported Configurations
