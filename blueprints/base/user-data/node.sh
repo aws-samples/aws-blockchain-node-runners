@@ -107,16 +107,6 @@ chmod -R 755 /home/bcuser
 
 echo "Directories created and ownership set to bcuser"
 
-# --- Snapshot restoration ---
-# Delegates to the shared download-snapshot.sh helper (same pattern as BNB blueprint).
-# Downloads and extracts directly on /data (the large mounted volume) to avoid filling /tmp.
-# See https://docs.base.org/base-chain/node-operators/snapshots
-chmod +x /opt/blueprints/user-data/common/download-snapshot.sh
-/opt/blueprints/user-data/common/download-snapshot.sh "$CLIENT" || true
-
-# Ensure correct ownership after snapshot restoration
-chown -R bcuser:bcuser /data
-
 # =====================================================================
 # Universal setup: clone base/base repo and build from source
 #
@@ -149,6 +139,16 @@ if [ "$BASE_NODE_REF" = "main" ] || [ "$BASE_NODE_REF" = "master" ] || [ "$BASE_
     echo "ERROR: base_node_tag is '$BASE_NODE_REF' — refusing to build from a moving branch. Pin a release tag." >&2
     exit 1
 fi
+
+# --- Snapshot restoration (V2) ---
+# Fetches the V2 snapshot with `base-reth-node download` straight into /data
+# (the large mounted volume). V1 snapshots are no longer published.
+# See https://docs.base.org/base-chain/node-operators/snapshots
+chmod +x /opt/blueprints/user-data/common/download-snapshot.sh
+/opt/blueprints/user-data/common/download-snapshot.sh "$CLIENT" "$BASE_NODE_REF" || true
+
+# Ensure correct ownership after snapshot restoration
+chown -R bcuser:bcuser /data
 
 echo "Cloning $BASE_NODE_REPO at pinned ref '$BASE_NODE_REF'..."
 # Re-runs (config change / upgrade) start from a clean checkout of the new ref;
