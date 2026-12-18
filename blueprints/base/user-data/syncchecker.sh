@@ -6,7 +6,7 @@
 # Monitors execution client (op-geth or reth) and op-node (rollup) sync status
 # Reports metrics to CloudWatch and controls traffic shaping
 #
-# Port mapping (from upstream base/node docker-compose.yml):
+# Port mapping (from upstream base/base docker-compose.yml):
 #   - Execution RPC:  host 8545 -> container 8545
 #   - Op-node RPC:    host 7545 -> container 8545
 
