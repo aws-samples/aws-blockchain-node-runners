@@ -144,7 +144,7 @@ Both Agave and Frankendancer share the same minimum hardware requirements:
 
 | Network | Instance Type | vCPUs | Memory | Instance Store |
 |---------|---------------|-------|--------|----------------|
-| Testnet (x86) | i7i.4xlarge | 16 | 128 GB | 1x 3,750 GB NVMe |
+| Testnet (x86, separate /data and /accounts) | i7i.8xlarge | 32 | 256 GB | 2x 3,750 GB NVMe |
 | Testnet (ARM) | i8g.4xlarge | 16 | 128 GB | 1x 3,750 GB NVMe |
 | Devnet (x86) | i7i.2xlarge | 8 | 64 GB | 1x 1,875 GB NVMe |
 | Devnet (ARM) | i8g.2xlarge | 8 | 64 GB | 1x 1,875 GB NVMe |
