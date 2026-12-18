@@ -259,7 +259,7 @@ Checkpoint sync dramatically reduces initial sync time (from days to hours):
 
 ```bash
 # Mainnet
-ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://beaconstate.ethstaker.cc"
+ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://mainnet.checkpoint.sigp.io"
 
 # Sepolia
 ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://checkpoint-sync.sepolia.ethpandaops.io"
@@ -268,7 +268,7 @@ ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://checkpoint-sync.sepolia.ethpandaops.i
 ETH_CONSENSUS_CHECKPOINT_SYNC_URL="https://checkpoint-sync.hoodi.ethpandaops.io"
 ```
 
-Pick any provider from the maintained list — https://eth-clients.github.io/checkpoint-sync-endpoints/ — if one is unreachable. Endpoints do come and go (the previously used `beaconstate.info` domain stopped resolving).
+Pick any provider from the maintained list — https://eth-clients.github.io/checkpoint-sync-endpoints/ — if one is unreachable. Endpoints do come and go (`beaconstate.info` stopped resolving, and `beaconstate.ethstaker.cc` now fails the TLS handshake).
 
 ### Supernode Mode (Lighthouse — PeerDAS)
 
