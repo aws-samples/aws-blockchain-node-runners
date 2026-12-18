@@ -43,7 +43,7 @@ export interface PortConfig {
  * Storage volume configuration
  */
 export interface StorageVolumeConfig {
-  TYPE: "gp3" | "io1" | "io2" | "instance-store";
+  TYPE: "gp3" | "gp3a" | "io1" | "io2" | "io2a" | "instance-store";
   SIZE: number; // In GiB
   FILESYSTEM?: "ext4" | "xfs";
   IOPS?: number;
