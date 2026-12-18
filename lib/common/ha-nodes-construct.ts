@@ -18,6 +18,7 @@ import {
     CFNandCDKUserDataConfig,
     NoneValue,
     SnapshotProvider,
+    AdaptiveVolumeBaseTypes,
 } from "../interfaces";
 import { grantBlockchainSnapshotsRead } from "./blockchain-snapshots";
 
@@ -597,6 +598,10 @@ export class HANodesConstruct extends constructs.Construct {
             },
         ];
 
+        // Adaptive volumes, built as their base type (see AdaptiveVolumeBaseTypes):
+        // index in blockDevices and the real VolumeType
+        const adaptiveMappings: { index: number; type: string }[] = [];
+
         // Add data volumes
         dataVolumes.forEach((volumeConfig, index) => {
 
@@ -605,9 +610,13 @@ export class HANodesConstruct extends constructs.Construct {
                 return;
             }
 
-            const volumeType = this.getEbsVolumeType(volumeConfig.TYPE);
+            const baseType = AdaptiveVolumeBaseTypes[volumeConfig.TYPE] ?? volumeConfig.TYPE;
+            const volumeType = this.getEbsVolumeType(baseType);
+            if (baseType !== volumeConfig.TYPE) {
+                adaptiveMappings.push({ index: blockDevices.length, type: volumeConfig.TYPE });
+            }
 
-            if (volumeConfig.TYPE === "gp3") {
+            if (baseType === "gp3") {
                 blockDevices.push({
                     deviceName: volumeConfig.DEVICE_NAME,
                     volume: ec2.BlockDeviceVolume.ebs(volumeConfig.SIZE, {
@@ -632,7 +641,7 @@ export class HANodesConstruct extends constructs.Construct {
             }
         });
 
-        return new ec2.LaunchTemplate(this, "launch-template", {
+        const launchTemplate = new ec2.LaunchTemplate(this, "launch-template", {
             launchTemplateName: `${stackName}-launch-template`,
             instanceType: new ec2.InstanceType(instanceType),
             machineImage: machineImage,
@@ -642,6 +651,10 @@ export class HANodesConstruct extends constructs.Construct {
             userData: ec2.UserData.custom(processedUserData),
             detailedMonitoring: true,
         });
+        const cfnLaunchTemplate = launchTemplate.node.defaultChild as ec2.CfnLaunchTemplate;
+        adaptiveMappings.forEach(m => cfnLaunchTemplate.addPropertyOverride(
+            `LaunchTemplateData.BlockDeviceMappings.${m.index}.Ebs.VolumeType`, m.type));
+        return launchTemplate;
     }
 
     /**
