@@ -118,21 +118,21 @@ chmod +x /opt/blueprints/user-data/common/download-snapshot.sh
 chown -R bcuser:bcuser /data
 
 # =====================================================================
-# Universal setup: clone base/node repo and build from source
+# Universal setup: clone base/base repo and build from source
 #
-# Both op-geth and reth use the official https://github.com/base/node
-# repository. The repo contains Dockerfiles that compile the execution
-# client and op-node from source, producing a single image managed by
-# supervisord. The CLIENT env var selects which Dockerfile to use.
+# The official https://github.com/base/base repository (successor of the
+# archived base/node) contains the Dockerfile that compiles base-reth-node and
+# base-consensus from source into a single image; the "execution" and "node"
+# compose services run it with different entrypoints.
 #
 # This avoids pulling pre-built images from restricted registries.
 # =====================================================================
 
 BASE_NODE_DIR="/home/bcuser/base-node"
 
-echo "Cloning base/node repository..."
+echo "Cloning base/base repository..."
 
-# Resolve the pinned base/node repo + tag from the configuration file (single
+# Resolve the pinned base/base repo + tag from the configuration file (single
 # source of truth — see blueprints/base/configurations/*.yml). Pinning to a
 # release tag avoids building from a moving "main" branch as root at boot.
 CONFIG_FILE="/opt/blueprints/configurations/${CLIENT_CONFIG}"
@@ -158,7 +158,7 @@ git clone --depth 1 --branch "$BASE_NODE_REF" "$BASE_NODE_REPO" "$BASE_NODE_DIR"
 
 # Log the exact commit the pinned ref resolved to, for auditability.
 BASE_NODE_COMMIT=$(git -C "$BASE_NODE_DIR" rev-parse HEAD)
-echo "base/node checked out at $BASE_NODE_REF ($BASE_NODE_COMMIT)"
+echo "base/base checked out at $BASE_NODE_REF ($BASE_NODE_COMMIT)"
 
 chown -R bcuser:bcuser "$BASE_NODE_DIR"
 
@@ -190,14 +190,16 @@ echo "EC2 public IP for P2P NAT: $EC2_PUBLIC_IP"
 # Patch the execution client entrypoint to advertise the instance's public IP
 # for P2P (NAT). Without this the client advertises 127.0.0.1 (Docker bridge),
 # external peers cannot connect, and the node gets 0 peers / no sync.
-# base/node v1.1.1 ships a single flat "execution-entrypoint" (base-reth-node)
+# base/base ships a single "execution-entrypoint" (base-reth-node)
 # that initializes ADDITIONAL_ARGS="" and appends it to the reth command line,
 # so we inject reth's `--nat extip:<ip>` flag there. Must run before
 # `docker compose build` so the patch is baked into the image.
 # See: https://docs.base.org/base-chain/node-operators/troubleshooting
-EXECUTION_ENTRYPOINT="$BASE_NODE_DIR/execution-entrypoint"
+# base/base keeps the entrypoints under etc/scripts/node/ (base/node had them at
+# the repository root); the Dockerfile copies them into the image from there.
+EXECUTION_ENTRYPOINT="$BASE_NODE_DIR/etc/scripts/node/execution-entrypoint"
 if [ ! -f "$EXECUTION_ENTRYPOINT" ]; then
-    echo "ERROR: $EXECUTION_ENTRYPOINT not found — the base/node repo layout may have changed for ref '$BASE_NODE_REF'." >&2
+    echo "ERROR: $EXECUTION_ENTRYPOINT not found — the base/base repo layout may have changed for ref '$BASE_NODE_REF'." >&2
     exit 1
 fi
 
@@ -221,8 +223,8 @@ else
     NETWORK_ENV_FILE=".env.sepolia"
 fi
 
-# Inject user-provided L1 endpoints into the network .env file. base/node
-# v1.1.1 uses BASE_NODE_L1_ETH_RPC / BASE_NODE_L1_BEACON, consumed by
+# Inject user-provided L1 endpoints into the network .env file. base/base
+# uses BASE_NODE_L1_ETH_RPC / BASE_NODE_L1_BEACON, consumed by
 # base-consensus (the "node" compose service runs consensus-entrypoint, which
 # is already the default consensus client post-Azul — no toggle required).
 echo "Configuring L1 endpoints in $NETWORK_ENV_FILE..."
@@ -238,7 +240,10 @@ fi
 echo "L1 endpoints configured"
 
 # Point docker-compose at /data (the large mounted volume) and the right
-# network env file. base/node reads HOST_DATA_DIR and NETWORK_ENV from .env.
+# network env file. base/base reads HOST_DATA_DIR and NETWORK_ENV from .env,
+# which the repo does not ship (base/node did). Create it first: sed on a
+# missing file would abort the script under `set -e`.
+touch "$BASE_NODE_DIR/.env"
 sed -i "s|^HOST_DATA_DIR=.*|HOST_DATA_DIR=/data|g" "$BASE_NODE_DIR/.env"
 if ! grep -q "^HOST_DATA_DIR=" "$BASE_NODE_DIR/.env"; then
     echo "HOST_DATA_DIR=/data" >> "$BASE_NODE_DIR/.env"
