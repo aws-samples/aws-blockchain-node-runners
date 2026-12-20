@@ -5,7 +5,7 @@
 version: "3"
 services:
     execution:
-        image: ghcr.io/paradigmxyz/reth:v2.11.0
+        image: ghcr.io/paradigmxyz/reth:v2.12.1
         container_name: execution
         restart: always
         pid: host
@@ -15,7 +15,6 @@ services:
             --authrpc.addr 0.0.0.0
             --authrpc.port 8551
             --authrpc.jwtsecret /root/jwt/jwtsecret
-            --full
             --datadir /root/.local/share/reth
             --http --http.addr ${EC2_INTERNAL_IP} --http.port 8545
             --log.file.max-files 0
