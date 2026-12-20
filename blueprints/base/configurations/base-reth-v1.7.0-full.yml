@@ -3,25 +3,28 @@
 
 # Base Node - base-reth-node + base-consensus (Full Node)
 #
-# This configuration uses the official base/node repository build approach.
+# This configuration uses the official base/base repository build approach
+# (base/node was archived on 2026-09-08 and its node code moved into base/base).
 # Both base-reth-node and base-consensus are built from source on the instance
-# using `docker compose build` from the cloned https://github.com/base/node repository.
+# using `docker compose build` from the cloned https://github.com/base/base repository.
 #
 # The build produces a single Docker image containing both base-reth-node
-# and base-consensus, managed by supervisord inside the container.
+# and base-consensus; the "execution" and "node" compose services run it with
+# different entrypoints.
 #
 # This file is a configuration marker — the actual docker-compose.yml and
-# .env files come from the base/node repository. See node.sh for the
-# full setup logic. Versions are pinned in the repo's versions.env file.
+# .env.mainnet / .env.sepolia files come from the base/base repository. See
+# node.sh for the full setup logic. The client versions are those of the tagged
+# base/base release.
 #
-# Reference: https://github.com/base/node
+# Reference: https://github.com/base/base
 #
 # SECURITY: base_node_tag MUST be a specific release tag (or commit SHA), never
 # a moving branch like "main". node.sh clones this exact ref and builds it as
 # root at boot, so an unpinned ref would execute whatever is on the branch tip.
 # Update this to a newer Base release tag via the @version-update workflow.
-# Tag reference: https://github.com/base/node/tags
+# Tag reference: https://github.com/base/base/tags
 
-base_node_repo: "https://github.com/base/node.git"
-base_node_tag: "v1.2.0"
+base_node_repo: "https://github.com/base/base.git"
+base_node_tag: "v1.7.0"
 client: "reth"
