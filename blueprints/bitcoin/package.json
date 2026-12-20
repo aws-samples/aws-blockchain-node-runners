@@ -11,10 +11,10 @@
       "single-node",
       "ha-nodes"
     ],
-    "defaultConfiguration": "bitcoin-core-v31.2-full.yml",
+    "defaultConfiguration": "bitcoin-core-v31.4-full.yml",
     "availableConfigurations": [
       {
-        "name": "bitcoin-core-v31.2-full.yml"
+        "name": "bitcoin-core-v31.4-full.yml"
       }
     ],
     "BC_NETWORKS": [
