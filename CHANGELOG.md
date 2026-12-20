@@ -106,6 +106,7 @@
 - **Base**: base/node `v1.1.1` → `v1.2.0` (`base-reth-v1.2.0-full.yml`, via `base_node_tag`). `v1.2.0` is a required Base upgrade that moves base-reth-node to **Storage V2**; new deployments download a V2 snapshot automatically, and because the Base blueprint uses ephemeral instance-store every deploy is a fresh sync.
 - **Bitcoin**: Bitcoin Core `v31.0` → `v31.1`.
 - **Bitcoin**: Bitcoin Core `v31.1` → `v31.2` (`bitcoin-core-v31.2-full.yml`, the default and used by all three samples). Bug-fix release: BIP 323 reserves version bits 5–28, so the node no longer warns about unknown soft-fork deployments that set them; the chainstate is compacted regularly and LevelDB seek compaction is disabled; the embedded asmap is updated; several P2P and network fixes. **Existing data: in place** (no database migration or re-sync). No options set in `bitcoin.conf` by `node.sh` changed. `node.sh` still downloads the release from bitcoincore.org and checks it against `SHA256SUMS` at boot.
+- **Bitcoin**: Bitcoin Core `v31.2` → `v31.4` (`bitcoin-core-v31.4-full.yml`, the default and used by all three samples). Bug-fix release: bug fixes, performance, translations and seed-list changes; no security advisory published. **Existing data: in place** (no database migration or re-sync). No options set in `bitcoin.conf` by `node.sh` changed. `node.sh` still downloads the release from bitcoincore.org and checks it against `SHA256SUMS` at boot.
 
 ### Fixed
 
