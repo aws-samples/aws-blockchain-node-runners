@@ -426,6 +426,22 @@ export class ConfigurationLoader implements IConfigurationLoader {
       }
     }
 
+    // Elastic IP validation
+    if (config.EIP_ALLOCATION_ID) {
+      if (!/^eipalloc-[0-9a-f]{8,17}$/.test(config.EIP_ALLOCATION_ID)) {
+        errors.push(
+          `EIP_ALLOCATION_ID '${config.EIP_ALLOCATION_ID}' is not a valid Elastic IP allocation ID. ` +
+          `Expected the AllocationId of an existing Elastic IP (e.g., 'eipalloc-0123456789abcdef0'), not the IP address.`
+        );
+      }
+      if (config.DEPLOYMENT_MODE === DeploymentMode.HA_NODES) {
+        errors.push(
+          `EIP_ALLOCATION_ID is supported for single-node deployments only. ` +
+          `An Elastic IP can be associated with one instance at a time.`
+        );
+      }
+    }
+
     return { isValid: errors.length === 0, errors, warnings };
   }
 
@@ -671,6 +687,11 @@ export class ConfigurationLoader implements IConfigurationLoader {
       config.AWS_AZ = envVars.AWS_AZ.trim();
     }
 
+    // Elastic IP allocation to associate with a single-node instance (optional)
+    if (envVars.EIP_ALLOCATION_ID && envVars.EIP_ALLOCATION_ID.trim() !== '') {
+      config.EIP_ALLOCATION_ID = envVars.EIP_ALLOCATION_ID.trim();
+    }
+
     config.DATA_VOLUMES = this.parseDataVolumes(config, envVars);
     return config;
   }
@@ -741,7 +762,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
           !key.startsWith('AWS_') &&
           !key.startsWith('DATA_VOL_') &&
           !key.startsWith('HA_') &&
-          !['BLOCKCHAIN_PROTOCOL', 'DEPLOYMENT_MODE', 'INSTANCE_TYPE', 'CPU_TYPE', 'DATA_VOLUMES_COUNT', 'SNAPSHOT_ENABLED', 'SNAPSHOT_DOWNLOAD_URL', 'SNAPSHOT_STAGING_VOL_SIZE', 'SNAPSHOT_PROVIDER', 'SNAPSHOT_ID'].includes(key)) {
+          !['BLOCKCHAIN_PROTOCOL', 'DEPLOYMENT_MODE', 'INSTANCE_TYPE', 'CPU_TYPE', 'DATA_VOLUMES_COUNT', 'SNAPSHOT_ENABLED', 'SNAPSHOT_DOWNLOAD_URL', 'SNAPSHOT_STAGING_VOL_SIZE', 'SNAPSHOT_PROVIDER', 'SNAPSHOT_ID', 'EIP_ALLOCATION_ID'].includes(key)) {
           protocolVars[key] = value;
         }
       });

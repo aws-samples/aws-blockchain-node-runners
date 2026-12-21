@@ -603,6 +603,40 @@ describe('SingleNodeConstruct', () => {
         });
     });
 
+    describe('Elastic IP', () => {
+        it('should not associate an Elastic IP by default', () => {
+            new SingleNodeConstruct(stack, 'TestNode', {
+                protocolConfig,
+                deploymentConfig,
+                userDataScriptPath: testUserDataScriptPath,
+                vpc: mockVpc,
+            });
+
+            Template.fromStack(stack).resourceCountIs('AWS::EC2::EIPAssociation', 0);
+        });
+
+        it('should associate the configured Elastic IP with the instance without creating one', () => {
+            const node = new SingleNodeConstruct(stack, 'TestNode', {
+                protocolConfig,
+                deploymentConfig: {
+                    ...deploymentConfig,
+                    environment: { ...deploymentConfig.environment, EIP_ALLOCATION_ID: 'eipalloc-0123456789abcdef0' },
+                },
+                userDataScriptPath: testUserDataScriptPath,
+                vpc: mockVpc,
+            });
+
+            const template = Template.fromStack(stack);
+            // The allocation ID is passed through as a literal, never a Ref to
+            // an EIP this construct creates (the mock VPC's NAT EIPs aside).
+            template.resourceCountIs('AWS::EC2::EIPAssociation', 1);
+            template.hasResourceProperties('AWS::EC2::EIPAssociation', {
+                AllocationId: 'eipalloc-0123456789abcdef0',
+                InstanceId: { Ref: stack.getLogicalId(node.instance.node.defaultChild as ec2.CfnInstance) },
+            });
+        });
+    });
+
     describe('CloudFormation Creation Policy', () => {
         it('should configure creation policy for resource signaling', () => {
             new SingleNodeConstruct(stack, 'TestNode', {
