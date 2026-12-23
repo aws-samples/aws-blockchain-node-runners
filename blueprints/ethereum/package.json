@@ -11,10 +11,10 @@
       "single-node",
       "ha-nodes"
     ],
-    "defaultConfiguration": "geth-1.17.11-lighthouse-8.3.3-full.yml",
+    "defaultConfiguration": "geth-1.17.12-lighthouse-8.3.3-full.yml",
     "availableConfigurations": [
       {
-        "name": "geth-1.17.11-lighthouse-8.3.3-full.yml",
+        "name": "geth-1.17.12-lighthouse-8.3.3-full.yml",
         "blockchainSnapshots": {
           "mainnet": "ethereum-mainnet-geth",
           "hoodi": "ethereum-hoodi-geth"
