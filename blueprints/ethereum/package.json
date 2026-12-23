@@ -30,10 +30,10 @@
         }
       },
       {
-        "name": "erigon-3.8.3-caplin-archive.yml"
+        "name": "erigon-3.9.0-caplin-archive.yml"
       },
       {
-        "name": "erigon-3.8.3-prysm-7.4.0-archive.yml"
+        "name": "erigon-3.9.0-prysm-7.4.0-archive.yml"
       },
       {
         "name": "besu-26.12.0-teku-26.11.1-full.yml"
