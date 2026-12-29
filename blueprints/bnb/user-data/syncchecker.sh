@@ -27,62 +27,90 @@ log() {
 # --- c1: BSC geth (execution client) ---
 log "Querying BSC node at http://$EC2_INTERNAL_IP:8545"
 
-# Helper: safely parse a hex string to decimal. Returns 0 for invalid input.
-safe_hex_to_dec() {
-    local hex_val="${1#0x}"
-    if [[ "$hex_val" =~ ^[0-9a-fA-F]+$ ]]; then
-        echo $((16#${hex_val}))
-    else
+# BEGIN blocks-behind (extracted by test/unit/blueprints/bnb-syncchecker.test.ts)
+# Print how many blocks the node is behind the chain head, or the word "unknown"
+# when that cannot be told. "unknown" is never reported as 0.
+# eth_syncing=false is not proof of being synced (a node restored from a snapshot
+# or still importing blocks can say false), so the head block's age is the reference.
+# shortcut: blocks behind from head age uses the legacy 3 s block time, which is a
+# lower bound on BSC (faster blocks since Lorentz/Maxwell); use a public RPC head if
+# an exact number is needed.
+# Args: EL block number (decimal, empty if the RPC failed), "true" if eth_syncing
+# returned an object, its highestBlock (decimal, empty if none), head block
+# timestamp (decimal, empty if unreadable), current time (epoch seconds).
+compute_blocks_behind() {
+    local el_block=$1 el_syncing=$2 highest=$3 head_ts=$4 now=$5
+    local age
+    if ! [[ "$el_block" =~ ^[0-9]+$ ]]; then echo unknown; return; fi
+    if [ "$el_syncing" = "true" ]; then
+        if [[ "$highest" =~ ^[0-9]+$ ]] && [ "$highest" -gt "$el_block" ]; then
+            echo $((highest - el_block))
+        else
+            echo unknown
+        fi
+        return
+    fi
+    if [ "$el_block" -eq 0 ]; then echo unknown; return; fi
+    if ! [[ "$head_ts" =~ ^[0-9]+$ ]] || [ "$head_ts" -eq 0 ]; then echo unknown; return; fi
+    age=$((now - head_ts))
+    if [ "$age" -le 30 ]; then
         echo 0
+    else
+        echo $((age / 3))
     fi
 }
+# END blocks-behind
 
-SYNC_STATUS=$(curl -s -X POST -H "Content-Type: application/json" \
-    --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' \
-    http://"$EC2_INTERNAL_IP":8545 | jq -r ".result")
+# Empty values mean "could not read"; they are not reported as 0.
+rpc() {
+    curl -s --max-time 10 -X POST -H "Content-Type: application/json" \
+        --data "$1" http://"$EC2_INTERNAL_IP":8545
+}
+dec_or_empty() {
+    if [[ "$1" =~ ^0x[0-9a-fA-F]+$ ]]; then echo $((16#${1#0x})); fi
+}
 
+SYNC_STATUS=$(rpc '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' | jq -r ".result" 2>/dev/null)
+
+c1_block_height=""
+HIGHEST=""
+HEAD_TS=""
+EL_SYNCING=false
 if [ "$SYNC_STATUS" = "false" ]; then
-    # eth_syncing=false means BSC geth considers itself synced.
-    # Note: geth may briefly return false during post-snapshot sequential import while
-    # still behind the chain tip (go-ethereum#25534, #25845). With snapshot-based sync
-    # this gap is typically small (minutes), unlike snap-sync-from-scratch scenarios.
-    BLOCK_HEX=$(curl -s -X POST -H "Content-Type: application/json" \
-        --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' \
-        http://"$EC2_INTERNAL_IP":8545 | jq -r ".result")
-    c1_block_height=$(safe_hex_to_dec "$BLOCK_HEX")
-    c1_blocks_behind=0
-else
-    # Node is actively syncing — use currentBlock/highestBlock from the sync object
-    CURRENT_HEX=$(echo "$SYNC_STATUS" | jq -r ".currentBlock // \"0x0\"")
-    HIGHEST_HEX=$(echo "$SYNC_STATUS" | jq -r ".highestBlock // \"0x0\"")
-    c1_block_height=$(safe_hex_to_dec "$CURRENT_HEX")
-    HIGHEST=$(safe_hex_to_dec "$HIGHEST_HEX")
-    c1_blocks_behind=$((HIGHEST - c1_block_height))
+    BLOCK_HEX=$(rpc '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest",false],"id":1}' \
+        | jq -r '.result.number // "", .result.timestamp // ""' 2>/dev/null)
+    c1_block_height=$(dec_or_empty "$(echo "$BLOCK_HEX" | sed -n 1p)")
+    HEAD_TS=$(dec_or_empty "$(echo "$BLOCK_HEX" | sed -n 2p)")
+elif [ -n "$SYNC_STATUS" ] && [ "$SYNC_STATUS" != "null" ]; then
+    EL_SYNCING=true
+    c1_block_height=$(dec_or_empty "$(echo "$SYNC_STATUS" | jq -r ".currentBlock // empty" 2>/dev/null)")
+    HIGHEST=$(dec_or_empty "$(echo "$SYNC_STATUS" | jq -r ".highestBlock // empty" 2>/dev/null)")
 fi
 
-c1_block_height=${c1_block_height:-0}
-c1_blocks_behind=${c1_blocks_behind:-0}
+c1_blocks_behind=$(compute_blocks_behind "$c1_block_height" "$EL_SYNCING" "$HIGHEST" "$HEAD_TS" "$(date +%s)")
 
-if [ "$c1_blocks_behind" -lt 0 ]; then c1_blocks_behind=0; fi
+log "BSC node: block_height=${c1_block_height:-unknown}, blocks_behind=$c1_blocks_behind"
 
-log "BSC node: block_height=$c1_block_height, blocks_behind=$c1_blocks_behind"
+# Publish one metric; publish nothing when the value is unknown, so a gap in the
+# graph shows "no data" instead of a false 0.
+put_metric() {
+    local name=$1 value=$2
+    if ! [[ "$value" =~ ^[0-9]+$ ]]; then
+        log "Not reporting $name: value unknown"
+        return 0
+    fi
+    aws cloudwatch put-metric-data \
+        --namespace "CWAgent" \
+        --metric-name "$name" \
+        --value "$value" \
+        --timestamp "$TIMESTAMP" \
+        --dimensions "InstanceId=$INSTANCE_ID" \
+        --region "$REGION"
+}
 
 # --- Report metrics to CloudWatch ---
-aws cloudwatch put-metric-data \
-    --namespace "CWAgent" \
-    --metric-name "c1_block_height" \
-    --value "$c1_block_height" \
-    --timestamp "$TIMESTAMP" \
-    --dimensions "InstanceId=$INSTANCE_ID" \
-    --region "$REGION"
-
-aws cloudwatch put-metric-data \
-    --namespace "CWAgent" \
-    --metric-name "c1_blocks_behind" \
-    --value "$c1_blocks_behind" \
-    --timestamp "$TIMESTAMP" \
-    --dimensions "InstanceId=$INSTANCE_ID" \
-    --region "$REGION"
+put_metric c1_block_height "$c1_block_height"
+put_metric c1_blocks_behind "$c1_blocks_behind"
 
 log "Metrics reported to CloudWatch successfully"
 log "Sync check complete"
