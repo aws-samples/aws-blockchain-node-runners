@@ -22,11 +22,13 @@ The application loads these configurations, validates them, and uses them to dep
 | `AWS_ACCOUNT_ID` | Yes | AWS account ID for deployment | `123456789012` |
 | `AWS_REGION` | Yes | AWS region for deployment | `us-east-1` |
 | `AWS_AZ` | No | Availability zone for single-node deployments (overrides automatic AZ selection) | `us-east-1a` |
+| `EIP_ALLOCATION_ID` | No | Allocation ID of an existing Elastic IP to associate with a single-node instance | `eipalloc-0123456789abcdef0` |
 
 **Notes**:
 - Account ID must be a 12-digit number
 - Region must be a valid AWS region code
 - AZ must match the format `<region><letter>` (e.g., `us-east-1a`) and belong to the configured `AWS_REGION`. Ignored for HA deployments.
+- `EIP_ALLOCATION_ID` gives the node a public IP that stays the same across stop/start and instance replacement, and the node's outbound traffic leaves from it. Use it for networks that allowlist node IPs. Allocate the Elastic IP yourself (`aws ec2 allocate-address --domain vpc`) in the deployment Region; the stack only associates it, and deleting the stack disassociates it without releasing it. The association is made after the instance signals CloudFormation, so the first minutes of boot still use the instance's temporary public IP: a blueprint that needs the Elastic IP for its first outbound connection should wait until `curl -s https://checkip.amazonaws.com` returns it. Single-node only; synthesis fails for `ha-nodes`.
 
 ### Blockchain Configuration
 

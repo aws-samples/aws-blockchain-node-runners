@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { ConfigurationLoader } from '../../../lib/core/configuration-loader';
 import { DeploymentMode, CpuType } from '../../../lib/interfaces';
@@ -243,6 +244,51 @@ describe('ConfigurationLoader', () => {
       Object.keys(envVars).forEach(key => {
         delete process.env[key];
       });
+    });
+  });
+
+  describe('EIP_ALLOCATION_ID', () => {
+    const singleNode = path.join(__dirname, '../../../blueprints/dummy/samples/.env-mainnet-single-node');
+    const haNodes = path.join(__dirname, '../../../blueprints/dummy/samples/.env-testnet-ha-nodes');
+
+    it('should leave EIP_ALLOCATION_ID unset by default', () => {
+      expect(configLoader.loadEnvironmentConfig(singleNode).EIP_ALLOCATION_ID).toBeUndefined();
+    });
+
+    it('should accept an allocation ID for single-node', () => {
+      const config = { ...configLoader.loadEnvironmentConfig(singleNode), EIP_ALLOCATION_ID: 'eipalloc-0123456789abcdef0' };
+      const result = configLoader.validateConfiguration(config);
+
+      expect(result.errors).toEqual([]);
+    });
+
+    it.each(['18.214.250.55', 'eipalloc-XYZ', 'eipalloc-12'])('should reject %s, which is not an allocation ID', value => {
+      const config = { ...configLoader.loadEnvironmentConfig(singleNode), EIP_ALLOCATION_ID: value };
+      const result = configLoader.validateConfiguration(config);
+
+      expect(result.isValid).toBe(false);
+      expect(result.errors.join('\n')).toContain('is not a valid Elastic IP allocation ID');
+    });
+
+    it('should reject it for ha-nodes', () => {
+      const config = { ...configLoader.loadEnvironmentConfig(haNodes), EIP_ALLOCATION_ID: 'eipalloc-0123456789abcdef0' };
+      const result = configLoader.validateConfiguration(config);
+
+      expect(result.isValid).toBe(false);
+      expect(result.errors.join('\n')).toContain('supported for single-node deployments only');
+    });
+
+    it('should read it from .env and not pass it to the blueprint as a protocol variable', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eip-'));
+      const envPath = path.join(dir, '.env');
+      fs.writeFileSync(envPath, fs.readFileSync(singleNode, 'utf8') + '\nEIP_ALLOCATION_ID="eipalloc-0123456789abcdef0"\n');
+      try {
+        const config = configLoader.loadEnvironmentConfig(envPath);
+        expect(config.EIP_ALLOCATION_ID).toBe('eipalloc-0123456789abcdef0');
+        expect(Object.keys(config.CUSTOM_VARIABLES ?? {})).not.toContain('EIP_ALLOCATION_ID');
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
     });
   });
 
