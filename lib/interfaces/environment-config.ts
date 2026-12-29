@@ -14,6 +14,9 @@ export interface EnvironmentConfig {
   AWS_ACCOUNT_ID: string;
   AWS_REGION: string;
   AWS_AZ?: string;
+  // Existing Elastic IP to associate with a single-node instance, so its public
+  // (and egress) IP stays the same across stop/start and replacement.
+  EIP_ALLOCATION_ID?: string;
   
   // Blockchain Configuration
   BLOCKCHAIN_PROTOCOL: string;
