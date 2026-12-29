@@ -11,10 +11,10 @@
       "single-node",
       "ha-nodes"
     ],
-    "defaultConfiguration": "geth-1.17.11-lighthouse-8.3.3-full.yml",
+    "defaultConfiguration": "geth-1.17.12-lighthouse-8.3.3-full.yml",
     "availableConfigurations": [
       {
-        "name": "geth-1.17.11-lighthouse-8.3.3-full.yml",
+        "name": "geth-1.17.12-lighthouse-8.3.3-full.yml",
         "blockchainSnapshots": {
           "mainnet": "ethereum-mainnet-geth",
           "hoodi": "ethereum-hoodi-geth"
@@ -36,7 +36,7 @@
         "name": "erigon-3.9.0-prysm-7.4.0-archive.yml"
       },
       {
-        "name": "besu-26.12.0-teku-26.11.1-full.yml"
+        "name": "besu-26.12.1-teku-26.11.1-full.yml"
       },
       {
         "name": "nethermind-2.3.0-teku-26.11.1-full.yml",
