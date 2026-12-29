@@ -163,6 +163,17 @@ export class SingleNodeConstruct extends constructs.Construct {
             },
         });
 
+        // Associate an existing Elastic IP, so the node keeps one public and
+        // egress IP across stop/start and instance replacement (for networks
+        // that allowlist node IPs). The stack does not own the Elastic IP:
+        // deleting the stack only disassociates it.
+        if (environment.EIP_ALLOCATION_ID) {
+            new ec2.CfnEIPAssociation(this, "eip-association", {
+                allocationId: environment.EIP_ALLOCATION_ID,
+                instanceId: this.instance.instanceId,
+            });
+        }
+
         // Create and attach data volumes
         this.createDataVolumes(environment.DATA_VOLUMES, chosenAvailabilityZone);
 
