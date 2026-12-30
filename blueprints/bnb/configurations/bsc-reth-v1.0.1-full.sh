@@ -39,7 +39,8 @@ install_client() {
     # --- Install build dependencies ---
     echo "Installing build dependencies for reth-bsc..."
     apt-get update -qq
-    apt-get install -y -qq build-essential pkg-config libssl-dev libclang-dev cmake git
+    # m4 is needed by the gmp-mpfr-sys build script (reth-bsc v1.0.0 and later)
+    apt-get install -y -qq build-essential pkg-config libssl-dev libclang-dev cmake git m4
 
     # Install Rust toolchain if not present
     if ! command -v cargo &> /dev/null; then
@@ -103,6 +104,10 @@ run_node() {
             ;;
     esac
 
+    # reth-bsc v1.0.0 and later refuse to start unless
+    # --engine.num-state-masking-blocks (default 30) + --engine.memory-block-buffer-target
+    # is less than --engine.persistence-threshold (default 50), so the threshold is set
+    # above 30 + 128.
     exec /home/bcuser/bin/reth-bsc node \
         --full \
         --chain="$CHAIN_NAME" \
@@ -121,6 +126,7 @@ run_node() {
         --engine.parallel-sparse-trie \
         --metrics="$EC2_INTERNAL_IP:6060" \
         --engine.memory-block-buffer-target=128 \
+        --engine.persistence-threshold=160 \
         --max-peers=50
 }
 
