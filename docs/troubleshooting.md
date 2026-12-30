@@ -1405,6 +1405,8 @@ sudo dmesg | grep -i "out of memory"
 
 **Ethereum**: `c1_blocks_behind` is the distance to the chain head as seen by the consensus client (port `5052`). While that head is unknown (consensus client not up, head slot 0, head optimistic or still syncing, RPC errors), the sync checker publishes no `c1_`/`c2_` data point, so a gap is expected during startup and is not a `0`.
 
+**BNB Chain and Base**: while the chain head is unknown (Base: op-node does not answer; BNB Chain: no readable head block, block 0, state sync) the sync checker publishes no `c1_blocks_behind` data point, so a gap is expected during startup and is not a `0`. On BNB Chain the value is estimated from the age of the latest block (3 s per block).
+
 **Diagnosis**:
 
 1. **Check sync checker logs in CloudWatch**:
